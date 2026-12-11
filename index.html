@@ -128,7 +128,7 @@
         .arena-editor-demo .char-box { height:84%; }
         .arena-editor-demo .char-img { object-position: center bottom; transition:filter .3s; }
         #FX_ROOT .result-preview-active #question-preview-dock { visibility:hidden; }
-        #FX_ROOT .result-preview-active .char-box { left:50% !important; right:auto !important; translate:-50% 0 !important; }
+        #FX_ROOT .result-preview-active .char-box { left:0 !important; right:0 !important; margin-inline:auto; transition:none; }
         #FX_ROOT #arena_result_preview {
             font-family:var(--arena-font) !important;
         }
@@ -1030,8 +1030,8 @@
                 background-position: center;
             }
             .arena-overlay {
-                position:fixed; inset:0; z-index:99; isolation:isolate; overflow:auto;
-                container-type:inline-size;
+                position:fixed; inset:0; z-index:99; isolation:isolate; overflow:hidden;
+                container:arena-screen / size;
                 background:#11151e; color:#f8f2e7; font-family:Arial,sans-serif; color-scheme:dark;
             }
             .arena-title-page::before {
@@ -1043,7 +1043,7 @@
             .arena-overlay button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
             .arena-shell {
                 display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(7px,1.55cqh,15px);
-                width:min(100%,1500px); min-height:100%; margin:auto; padding:clamp(8px,2.4cqh,22px) clamp(9px,2.4cqw,38px);
+                width:min(100%,195cqh,1460px); height:100%; margin:auto; padding:clamp(4px,2cqh,20px) clamp(6px,1.8cqw,28px);
             }
             .arena-heading { min-width:0; }
             .arena-heading h1 {
@@ -1058,8 +1058,9 @@
             }
             .arena-selection-grid {
                 display:grid; gap:clamp(5px,1.25cqw,16px);
-                grid-template-columns:minmax(0,1.08fr) minmax(0,1.23fr) minmax(0,.88fr);
-                grid-template-areas:"fighters match locations";
+                grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);
+                grid-template-rows:minmax(0,2.1fr) minmax(0,1fr);
+                grid-template-areas:"match fighters" "locations locations";
                 min-height:0; align-items:stretch;
             }
             .arena-catalog {
@@ -1076,7 +1077,7 @@
             .arena-match { grid-area:match; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:clamp(4px,.9cqh,9px); min-width:0; min-height:0; }
             .arena-venue {
                 display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(6px,2.6cqw,32px);
-                position:relative; isolation:isolate; overflow:hidden; min-height:180px;
+                position:relative; isolation:isolate; overflow:hidden; min-height:0;
                 border:1px solid color-mix(in srgb,var(--hero-color),var(--boss-color)); border-radius:clamp(6px,1.5cqh,12px);
                 background:linear-gradient(180deg,#10151e22 20%,#0b0f17ee 100%),var(--arena-image) center 65%/cover,#282a34;
             }
@@ -1104,16 +1105,24 @@
                 font-size:clamp(16px,min(4cqw,10cqh),56px); font-weight:900; letter-spacing:-.09em;
                 color:#fff1d2; text-shadow:0 2px 2px #151324; pointer-events:none;
             }
-            :is(.arena-roster,.arena-venues) { display:grid; gap:clamp(2px,.65cqh,6px); min-height:0; grid-auto-rows:minmax(0,1fr); }
-            .arena-roster { grid-template-columns:repeat(6,minmax(0,1fr)); }
-            .arena-venues { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .arena-card-space { container-type:size; min-width:0; min-height:0; }
+            :is(.arena-roster,.arena-venues) {
+                --gap:clamp(2px,1cqh,6px);
+                --tile-width:min(calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+                    calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) * var(--ratio)));
+                height:100%; display:grid; gap:var(--gap); place-content:center;
+                grid-template-columns:repeat(var(--cols),var(--tile-width));
+                grid-auto-rows:calc(var(--tile-width) / var(--ratio));
+            }
+            .arena-roster { --cols:6; --rows:5; --ratio:1; }
+            .arena-venues { --cols:8; --rows:2; --ratio:2.55; }
             :is(.arena-fighter,.arena-venue-choice) {
                 position:relative; min-width:0; min-height:0; padding:0; overflow:hidden;
                 border:1px solid #454d5d; border-radius:clamp(3px,.9cqh,7px);
             }
             .arena-fighter { background:radial-gradient(ellipse at 50% 77%,#414056,#202531 72%); padding:2px; }
             :is(.arena-fighter,.arena-venue-choice) img { width:100%; height:100%; display:block; }
-            .arena-fighter img { object-fit:contain; object-position:center bottom; }
+            .arena-fighter img { object-fit:contain; object-position:center; }
             .arena-venue-choice { background:#212530; }
             .arena-venue-choice img { object-fit:cover; }
             .arena-fighter:hover, .arena-venue-choice:hover { border-color:#fff; filter:brightness(1.18); }
@@ -1149,30 +1158,35 @@
                 background:var(--play-bg); border-color:var(--play-border); box-shadow:var(--play-shadow);
                 color:#fff; font-family:var(--title-font); text-shadow:0 1px 2px #070914;
             }
-            #arena_editor_screen .arena-selection-grid { min-height:clamp(240px,58cqh,650px); }
-            .novboss-game .arena-overlay { container-type:size; overflow:hidden; }
-            .novboss-game .arena-shell { height:100%; }
-            .novboss-game .arena-venue { min-height:0; }
-            @container (max-width:560px) {
-                .arena-footer { justify-content:center; }
-                .arena-selected-location { flex-basis:100%; text-align:center; }
+            .arena-venue-choice .arena-caption {
+                position:absolute; inset:auto 0 0; padding:2px 4px; background:linear-gradient(transparent,#090c13ef 36%);
+                color:#fff; font:700 clamp(9px,1cqw,12px)/1.3 Arial,sans-serif; text-align:left;
+                overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
             }
-            @container (max-aspect-ratio:3/4) {
-                .novboss-game .arena-selection-grid {
-                    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
-                    grid-template-rows:minmax(0,.83fr) minmax(0,1.17fr);
-                    grid-template-areas:"match match" "fighters locations";
+            @container arena-screen (max-aspect-ratio:1/1) {
+                .arena-shell { width:100%; }
+                .arena-selection-grid {
+                    grid-template-columns:minmax(0,1fr);
+                    grid-template-rows:minmax(0,1.1fr) minmax(0,1.05fr) minmax(0,.62fr);
+                    grid-template-areas:"match" "fighters" "locations";
                 }
-                .novboss-game .arena-footer { justify-content:space-between; }
-                .novboss-game .arena-selected-location { flex-basis:74px; text-align:left; }
-                .novboss-game .arena-roster { grid-template-columns:repeat(5,minmax(0,1fr)); }
+                .arena-roster { --cols:10; --rows:3; }
+                .arena-venues { --cols:5; --rows:3; --ratio:1.85; }
             }
-            @container (max-width:660px) {
-                #arena_editor_screen .arena-selection-grid {
-                    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); grid-template-rows:auto minmax(230px,1fr);
-                    grid-template-areas:"match match" "fighters locations";
-                }
-                #arena_editor_screen .arena-roster { grid-template-columns:repeat(5,minmax(0,1fr)); }
+            @container arena-screen (max-aspect-ratio:2/3) {
+                .arena-roster { --cols:6; --rows:5; }
+            }
+            @container arena-screen (max-width:600px) {
+                .arena-venue-choice .arena-caption { display:none; }
+            }
+            @container arena-screen (max-height:240px) and (min-aspect-ratio:1/1) {
+                .arena-roster { --cols:10; --rows:3; }
+            }
+            @container arena-screen (max-height:420px) {
+                .arena-shell { gap:3px; }
+                .arena-catalog, .arena-selection-grid, .arena-match { gap:3px; }
+                .arena-catalog, .arena-footer { padding:2px 4px; }
+                .arena-venue-choice .arena-caption { display:none; }
             }
             .arena-game .scene { max-width:none; max-height:none; aspect-ratio:auto; }
             .arena-game .hud { padding:clamp(10px,2vw,24px); align-items:center; }
@@ -1240,7 +1254,7 @@
                     <div class="arena-selection-grid">
                         <section class="arena-catalog arena-fighter-catalog" aria-labelledby="arena-fighters-label">
                             <h2 class="arena-roster-heading" id="arena-fighters-label" aria-live="polite">${labels.chooseHero}</h2>
-                            <div class="arena-roster" id="arena-fighters" role="group" aria-labelledby="arena-fighters-label"></div>
+                            <div class="arena-card-space"><div class="arena-roster" id="arena-fighters" role="group" aria-labelledby="arena-fighters-label"></div></div>
                         </section>
                         <div class="arena-match">
                             <div class="arena-venue" id="arena-preview">
@@ -1262,7 +1276,7 @@
                         </div>
                         <section class="arena-catalog arena-location-catalog" aria-labelledby="arena-list-label">
                             <h2 class="arena-list-heading" id="arena-list-label">${labels.chooseArena}</h2>
-                            <div class="arena-venues" id="arena-list" role="group" aria-labelledby="arena-list-label"></div>
+                            <div class="arena-card-space"><div class="arena-venues" id="arena-list" role="group" aria-labelledby="arena-list-label"></div></div>
                         </section>
                     </div>
                 </div>
@@ -1332,6 +1346,10 @@
                 image.decoding = 'async';
                 button.append(image);
                 if (showName) {
+                    const caption = document.createElement('span');
+                    caption.className = 'arena-caption';
+                    caption.textContent = item[language];
+                    button.append(caption);
                     button.setAttribute('aria-label', item[language]);
                 } else {
                     const badge = document.createElement('span');
