@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<div id="FX_ROOT">
+<div id="FX_ROOT" lang="ru">
     <!-- Подключаем MathJax для редактора -->
     <script>
         window.MathJax = {
@@ -95,6 +95,9 @@
         .arena-appearance .param-row { align-items:start; }
         .arena-appearance .param-row label { flex:1; margin-right:12px; }
         .arena-appearance output { color:var(--cyan); font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .arena-result-fields { display:grid; grid-template-columns:minmax(0,1fr) 36px; gap:8px; align-items:start; }
+        .arena-result-fields input[type=color] { width:36px; height:36px; padding:2px; border:1px solid var(--border); border-radius:6px; background:var(--input-bg); cursor:pointer; }
+        .arena-result-fields .fx-btn { grid-column:1 / -1; }
         .editor-copyright { color:#b5aeca; font:11px/1.35 Arial,sans-serif; text-align:center; margin:11px 0 0; }
         .arena-editor-demo .q-preview-btns > * { max-width:100%; overflow-wrap:anywhere; }
         .game-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
@@ -112,7 +115,12 @@
         .arena-editor-demo .hud-char-name { overflow: hidden; text-overflow: ellipsis; }
         .arena-editor-demo .battle-area { position:relative; inset:auto; min-height:0; padding:0; }
         .arena-editor-demo .char-box { height:84%; }
-        .arena-editor-demo .char-img { object-position: center bottom; }
+        .arena-editor-demo .char-img { object-position: center bottom; transition:filter .3s; }
+        #FX_ROOT .arena-result-active .quest-dock { justify-content:center; padding:20px; }
+        #FX_ROOT .arena-result-active :is(.q-preview-nav,.q-preview-text,.q-preview-btns) { display:none; }
+        #FX_ROOT .arena-result-active .char-box { left:50% !important; right:auto !important; translate:-50% 0 !important; }
+        #arena_result_preview { max-width:100%; text-align:center; font-family:var(--arena-font); }
+        #arena_result_preview button { margin-top:10px; }
         #FX_ROOT .arena-editor-demo .hp-bar-preview { border-color: var(--slot-color) !important; }
         #FX_ROOT .arena-editor-demo .quest-dock {
             background:var(--arena-panel-bg) !important; border-image:var(--arena-panel-border) 1 !important;
@@ -172,40 +180,40 @@
         <div class="sidebar">
             <div class="sidebar-content">
                 <label class="editor-language">
-                    <span class="control-label" data-i18n="Язык интерфейса">Язык интерфейса</span>
+                    <span class="control-label">Язык игры</span>
                     <select class="fx-input" id="editor_language"></select>
                 </label>
-                <div class="game-mode" role="group" aria-label="Режим игры" data-i18n-aria-label="Режим игры">
-                    <button class="fx-btn active" id="mode_classic" aria-pressed="true" onclick="app.setGameMode('classic')" data-i18n="Классика">Классика</button>
-                    <button class="fx-btn" id="mode_arena" aria-pressed="false" onclick="app.setGameMode('arena')" data-i18n="Выбор ученика">Выбор ученика</button>
+                <div class="game-mode" role="group" aria-label="Режим игры">
+                    <button class="fx-btn active" id="mode_classic" aria-pressed="true" onclick="app.setGameMode('classic')">Классика</button>
+                    <button class="fx-btn" id="mode_arena" aria-pressed="false" onclick="app.setGameMode('arena')">Выбор ученика</button>
                 </div>
                 <div class="main-tabs">
-                    <button class="main-tab-link classic-only active" onclick="app.setMainTab('chars')" data-i18n="ПЕРСОНАЖИ">ПЕРСОНАЖИ</button>
-                    <button class="main-tab-link" onclick="app.setMainTab('quests')" data-i18n="ЗАДАНИЯ">ЗАДАНИЯ</button>
-                    <button class="main-tab-link arena-only" onclick="app.setMainTab('impacts')" data-i18n="ЭФФЕКТЫ">ЭФФЕКТЫ</button>
-                    <button class="main-tab-link arena-only" onclick="app.setMainTab('appearance')" data-i18n="ОФОРМЛЕНИЕ">ОФОРМЛЕНИЕ</button>
+                    <button class="main-tab-link classic-only active" onclick="app.setMainTab('chars')">ПЕРСОНАЖИ</button>
+                    <button class="main-tab-link" onclick="app.setMainTab('quests')">ЗАДАНИЯ</button>
+                    <button class="main-tab-link arena-only" onclick="app.setMainTab('impacts')">ЭФФЕКТЫ</button>
+                    <button class="main-tab-link arena-only" onclick="app.setMainTab('appearance')">ОФОРМЛЕНИЕ</button>
                 </div>
                 <div class="section-content show" id="sec_chars">
-                    <div class="sub-tabs"><button class="sub-tab-link active" onclick="app.setCharTab('hero')" data-i18n="ГЕРОЙ">ГЕРОЙ</button><button class="sub-tab-link" onclick="app.setCharTab('boss')" data-i18n="БОСС">БОСС</button></div>
+                    <div class="sub-tabs"><button class="sub-tab-link active" onclick="app.setCharTab('hero')">ГЕРОЙ</button><button class="sub-tab-link" onclick="app.setCharTab('boss')">БОСС</button></div>
                     <div id="cfg_hero">
                         <div class="control-group">
-                            <span class="control-label" data-i18n="Имя Героя">Имя Героя</span>
+                            <span class="control-label">Имя Героя</span>
                             <input type="text" class="fx-input" id="i_h_name" value="Герой">
-                            <span class="control-label" style="margin-top:10px;" data-i18n="Изображение или GIF (файл)">Изображение или GIF (файл)</span>
-                            <button class="fx-btn" style="width:100%" onclick="document.getElementById('f_hero').click()" data-i18n="ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF">ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF</button>
+                            <span class="control-label" style="margin-top:10px;">Изображение или GIF (файл)</span>
+                            <button class="fx-btn" style="width:100%" onclick="document.getElementById('f_hero').click()">ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF</button>
                             <input type="file" id="f_hero" hidden accept="image/*">
-                            <span class="control-label" style="margin-top:10px;" data-i18n="Изображение (URL)">Изображение (URL)</span>
-                            <div style="display:flex; gap:5px;"><input type="text" class="fx-input" id="i_h_url" placeholder="Вставьте URL" data-i18n-placeholder="Вставьте URL"><button class="fx-btn" style="flex-shrink:0;" onclick="app.handleImageURL(document.getElementById('i_h_url').value, 'hero')" data-i18n="ИСПОЛЬЗОВАТЬ">ИСПОЛЬЗОВАТЬ</button></div>
+                            <span class="control-label" style="margin-top:10px;">Изображение (URL)</span>
+                            <div style="display:flex; gap:5px;"><input type="text" class="fx-input" id="i_h_url" placeholder="Вставьте URL"><button class="fx-btn" style="flex-shrink:0;" onclick="app.handleImageURL(document.getElementById('i_h_url').value, 'hero')">ИСПОЛЬЗОВАТЬ</button></div>
                         </div>
-                        <div class="control-group"><span class="control-label" data-i18n="Анимация">Анимация</span><div class="anim-grid" id="ag_hero"></div></div>
-                        <div class="control-group"><span class="control-label" data-i18n="Параметры">Параметры</span><div class="param-row"><span data-i18n="Размер">Размер</span><input type="range" id="r_h_size" min="50" max="150" value="100" style="width:60%"></div><div class="param-row"><span data-i18n="Свечение">Свечение</span><input type="range" id="r_h_glow" min="0" max="50" value="0" style="width:60%"><input type="color" id="c_h_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div><div class="param-row"><span data-i18n="Скорость анимации">Скорость анимации</span><input type="range" id="r_h_speed" min="1" max="10" value="3" style="width:60%"></div>
+                        <div class="control-group"><span class="control-label">Анимация</span><div class="anim-grid" id="ag_hero"></div></div>
+                        <div class="control-group"><span class="control-label">Параметры</span><div class="param-row"><span>Размер</span><input type="range" id="r_h_size" min="50" max="150" value="100" style="width:60%"></div><div class="param-row"><span>Свечение</span><input type="range" id="r_h_glow" min="0" max="50" value="0" style="width:60%"><input type="color" id="c_h_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div><div class="param-row"><span>Скорость анимации</span><input type="range" id="r_h_speed" min="1" max="10" value="3" style="width:60%"></div>
                             <div class="param-row">
-                                <span data-i18n="Приземление (низ ↔ верх)">Приземление (низ ↔ верх)</span>
+                                <span>Приземление (низ ↔ верх)</span>
                                 <input type="range" id="r_h_landing" min="0" max="100" value="15" style="width:60%">
                                 <span id="val_h_landing" style="width:10%; text-align: right;">15%</span>
                             </div>
                             <div class="param-row">
-                                <span data-i18n="Отступ от края">Отступ от края</span>
+                                <span>Отступ от края</span>
                                 <input type="range" id="r_h_posx" min="-10" max="45" value="10" style="width:60%">
                                 <span id="val_h_posx" style="width:10%; text-align: right;">10%</span>
                             </div>
@@ -213,23 +221,23 @@
                     </div>
                     <div id="cfg_boss" style="display:none;">
                         <div class="control-group">
-                            <span class="control-label" data-i18n="Имя Босса">Имя Босса</span>
+                            <span class="control-label">Имя Босса</span>
                             <input type="text" class="fx-input" id="i_b_name" value="Босс">
-                            <span class="control-label" style="margin-top:10px;" data-i18n="Изображение или GIF (файл)">Изображение или GIF (файл)</span>
-                            <button class="fx-btn" style="width:100%" onclick="document.getElementById('f_boss').click()" data-i18n="ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF">ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF</button>
+                            <span class="control-label" style="margin-top:10px;">Изображение или GIF (файл)</span>
+                            <button class="fx-btn" style="width:100%" onclick="document.getElementById('f_boss').click()">ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF</button>
                             <input type="file" id="f_boss" hidden accept="image/*">
-                            <span class="control-label" style="margin-top:10px;" data-i18n="Изображение (URL)">Изображение (URL)</span>
-                            <div style="display:flex; gap:5px;"><input type="text" class="fx-input" id="i_b_url" placeholder="Вставьте URL" data-i18n-placeholder="Вставьте URL"><button class="fx-btn" style="flex-shrink:0;" onclick="app.handleImageURL(document.getElementById('i_b_url').value, 'boss')" data-i18n="ИСПОЛЬЗОВАТЬ">ИСПОЛЬЗОВАТЬ</button></div>
+                            <span class="control-label" style="margin-top:10px;">Изображение (URL)</span>
+                            <div style="display:flex; gap:5px;"><input type="text" class="fx-input" id="i_b_url" placeholder="Вставьте URL"><button class="fx-btn" style="flex-shrink:0;" onclick="app.handleImageURL(document.getElementById('i_b_url').value, 'boss')">ИСПОЛЬЗОВАТЬ</button></div>
                         </div>
-                        <div class="control-group"><span class="control-label" data-i18n="Анимация">Анимация</span><div class="anim-grid" id="ag_boss"></div></div>
-                        <div class="control-group"><span class="control-label" data-i18n="Параметры">Параметры</span><div class="param-row"><span data-i18n="Размер">Размер</span><input type="range" id="r_b_size" min="50" max="150" value="100" style="width:60%"></div><div class="param-row"><span data-i18n="Свечение">Свечение</span><input type="range" id="r_b_glow" min="0" max="50" value="0" style="width:60%"><input type="color" id="c_b_glow" value="#ff0055" style="border:none;width:20px;height:20px;background:none;padding:0;"></div><div class="param-row"><span data-i18n="Скорость анимации">Скорость анимации</span><input type="range" id="r_b_speed" min="1" max="10" value="3" style="width:60%"></div>
+                        <div class="control-group"><span class="control-label">Анимация</span><div class="anim-grid" id="ag_boss"></div></div>
+                        <div class="control-group"><span class="control-label">Параметры</span><div class="param-row"><span>Размер</span><input type="range" id="r_b_size" min="50" max="150" value="100" style="width:60%"></div><div class="param-row"><span>Свечение</span><input type="range" id="r_b_glow" min="0" max="50" value="0" style="width:60%"><input type="color" id="c_b_glow" value="#ff0055" style="border:none;width:20px;height:20px;background:none;padding:0;"></div><div class="param-row"><span>Скорость анимации</span><input type="range" id="r_b_speed" min="1" max="10" value="3" style="width:60%"></div>
                             <div class="param-row">
-                                <span data-i18n="Приземление (низ ↔ верх)">Приземление (низ ↔ верх)</span>
+                                <span>Приземление (низ ↔ верх)</span>
                                 <input type="range" id="r_b_landing" min="0" max="100" value="15" style="width:60%">
                                 <span id="val_b_landing" style="width:10%; text-align: right;">15%</span>
                             </div>
                             <div class="param-row">
-                                <span data-i18n="Отступ от края">Отступ от края</span>
+                                <span>Отступ от края</span>
                                 <input type="range" id="r_b_posx" min="-10" max="45" value="10" style="width:60%">
                                 <span id="val_b_posx" style="width:10%; text-align: right;">10%</span>
                             </div>
@@ -238,64 +246,64 @@
                 </div>
                 <div class="section-content" id="sec_quests">
                     <div class="control-group classic-only">
-                        <span class="control-label" data-i18n="Локации и Музыка">Локации и Музыка</span>
-                        <span class="control-label" style="margin-top:10px;" data-i18n="Добавить локацию по URL">Добавить локацию по URL</span>
-                        <div style="display:flex; gap:5px; margin-bottom: 10px;"><input type="text" class="fx-input" id="i_loc_url" placeholder="URL локации" data-i18n-placeholder="URL локации"><button class="fx-btn" style="flex-shrink:0;" onclick="app.addLocationURL(document.getElementById('i_loc_url').value)" data-i18n="ДОБАВИТЬ URL">ДОБАВИТЬ URL</button></div>
-                        <span class="control-label" style="margin-top:10px;" data-i18n="Загрузить локации из файлов">Загрузить локации из файлов</span>
-                        <button class="fx-btn" style="width:100%;" onclick="document.getElementById('f_loc').click()" data-i18n="+ ЗАГРУЗИТЬ ИЗ ФАЙЛОВ">+ ЗАГРУЗИТЬ ИЗ ФАЙЛОВ</button>
+                        <span class="control-label">Локации и Музыка</span>
+                        <span class="control-label" style="margin-top:10px;">Добавить локацию по URL</span>
+                        <div style="display:flex; gap:5px; margin-bottom: 10px;"><input type="text" class="fx-input" id="i_loc_url" placeholder="URL локации"><button class="fx-btn" style="flex-shrink:0;" onclick="app.addLocationURL(document.getElementById('i_loc_url').value)">ДОБАВИТЬ URL</button></div>
+                        <span class="control-label" style="margin-top:10px;">Загрузить локации из файлов</span>
+                        <button class="fx-btn" style="width:100%;" onclick="document.getElementById('f_loc').click()">+ ЗАГРУЗИТЬ ИЗ ФАЙЛОВ</button>
                         <input type="file" id="f_loc" hidden accept="image/*" multiple>
                         <div id="location-list" style="display:flex; flex-direction:column; gap:5px; margin-top:10px;"></div>
-                        <button class="fx-btn" style="width:100%; margin-top:10px;" onclick="document.getElementById('f_music').click()" data-i18n="ЗАГРУЗИТЬ МУЗЫКУ">ЗАГРУЗИТЬ МУЗЫКУ</button><input type="file" id="f_music" hidden accept="audio/*"><span id="music_name" style="font-size:10px; color:#888; text-align:center; display:block; margin-top:4px;"></span>
+                        <button class="fx-btn" style="width:100%; margin-top:10px;" onclick="document.getElementById('f_music').click()">ЗАГРУЗИТЬ МУЗЫКУ</button><input type="file" id="f_music" hidden accept="audio/*"><span id="music_name" style="font-size:10px; color:#888; text-align:center; display:block; margin-top:4px;"></span>
                     </div>
                     <div class="control-group classic-only">
-                        <span class="control-label" data-i18n="Настройки Игры">Настройки Игры</span>
-                        <div class="param-row"><span data-i18n="Показывать титульный экран">Показывать титульный экран</span><input type="checkbox" id="chk_title_screen" checked></div>
-                        <div class="param-row"><span data-i18n="Таймер (мин)">Таймер (мин)</span><input type="checkbox" id="chk_timer" checked></div>
-                        <input type="range" id="r_timer" min="1" max="30" value="5"><div style="text-align:right;font-size:10px;color:var(--cyan);"><span id="val_timer">5</span> <span data-i18n="мин">мин</span></div>
+                        <span class="control-label">Настройки Игры</span>
+                        <div class="param-row"><span>Показывать титульный экран</span><input type="checkbox" id="chk_title_screen" checked></div>
+                        <div class="param-row"><span>Таймер (мин)</span><input type="checkbox" id="chk_timer" checked></div>
+                        <input type="range" id="r_timer" min="1" max="30" value="5"><div style="text-align:right;font-size:10px;color:var(--cyan);"><span id="val_timer">5</span> <span>мин</span></div>
                     </div>
                     
                     <div class="control-group classic-only">
-                        <span class="control-label" data-i18n="Дизайн и Интерфейс">Дизайн и Интерфейс</span>
-                        <div class="param-row"><span data-i18n="Цвет фона">Цвет фона</span><input type="color" id="c_bg_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Прозрачность фона (%)">Прозрачность фона (%)</span><input type="range" id="r_bg_op" min="0" max="100" value="0" style="width:60%"></div>
+                        <span class="control-label">Дизайн и Интерфейс</span>
+                        <div class="param-row"><span>Цвет фона</span><input type="color" id="c_bg_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Прозрачность фона (%)</span><input type="range" id="r_bg_op" min="0" max="100" value="0" style="width:60%"></div>
                         
-                        <div class="param-row"><span data-i18n="Фон титульного экрана">Фон титульного экрана</span><input type="color" id="c_title_bg" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Прозрачность титульного (%)">Прозрачность титульного (%)</span><input type="range" id="r_title_op" min="0" max="100" value="95" style="width:50%"></div>
-                        <div class="param-row"><span data-i18n="Цвет названия (Осн./Тень)">Цвет названия (Осн./Тень)</span>
+                        <div class="param-row"><span>Фон титульного экрана</span><input type="color" id="c_title_bg" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Прозрачность титульного (%)</span><input type="range" id="r_title_op" min="0" max="100" value="95" style="width:50%"></div>
+                        <div class="param-row"><span>Цвет названия (Осн./Тень)</span>
                             <div style="display:flex;gap:5px;">
                                 <input type="color" id="c_title_c1" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;">
                                 <input type="color" id="c_title_c2" value="#8a2be2" style="border:none;width:20px;height:20px;background:none;padding:0;">
                             </div>
                         </div>
-                        <div class="param-row"><span data-i18n="Цвет текста победы">Цвет текста победы</span><input type="color" id="c_win_text" value="#00ff88" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Цвет текста поражения">Цвет текста поражения</span><input type="color" id="c_lose_text" value="#ff3b30" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Цвет кнопки &quot;Играть&quot;">Цвет кнопки "Играть"</span><input type="color" id="c_play_btn" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Прозрачность кн. &quot;Играть&quot;">Прозрачность кн. "Играть"</span><input type="range" id="r_play_op" min="0" max="100" value="20" style="width:50%"></div>
-                        <div class="param-row"><span data-i18n="Свечение кн. &quot;Играть&quot;">Свечение кн. "Играть"</span><input type="range" id="r_play_glow" min="0" max="50" value="10" style="width:40%"><input type="color" id="c_play_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Цвет текста победы</span><input type="color" id="c_win_text" value="#00ff88" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Цвет текста поражения</span><input type="color" id="c_lose_text" value="#ff3b30" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Цвет кнопки "Играть"</span><input type="color" id="c_play_btn" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Прозрачность кн. "Играть"</span><input type="range" id="r_play_op" min="0" max="100" value="20" style="width:50%"></div>
+                        <div class="param-row"><span>Свечение кн. "Играть"</span><input type="range" id="r_play_glow" min="0" max="50" value="10" style="width:40%"><input type="color" id="c_play_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
 
-                        <div class="param-row"><span data-i18n="Разделительная линия">Разделительная линия</span><input type="color" id="c_sep_line" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Фон таймера">Фон таймера</span><input type="color" id="c_timer_bg" value="#231f34" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Текст таймера">Текст таймера</span><input type="color" id="c_timer_txt" value="#ffd700" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Разделительная линия</span><input type="color" id="c_sep_line" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Фон таймера</span><input type="color" id="c_timer_bg" value="#231f34" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Текст таймера</span><input type="color" id="c_timer_txt" value="#ffd700" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
 
-                        <div class="param-row"><span data-i18n="Цвет плашек имен">Цвет плашек имен</span><input type="color" id="c_plate_bg" value="#231f34" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Прозрачность плашек">Прозрачность плашек</span><input type="range" id="r_plate_op" min="0" max="100" value="80" style="width:50%"></div>
+                        <div class="param-row"><span>Цвет плашек имен</span><input type="color" id="c_plate_bg" value="#231f34" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Прозрачность плашек</span><input type="range" id="r_plate_op" min="0" max="100" value="80" style="width:50%"></div>
 
-                        <div class="param-row"><span data-i18n="Цвет кнопок квестов">Цвет кнопок квестов</span><input type="color" id="c_btn_col" value="#333333" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Свечение кнопок квестов">Свечение кнопок квестов</span><input type="range" id="r_btn_glow" min="0" max="50" value="0" style="width:40%"><input type="color" id="c_btn_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Цвет кнопок квестов</span><input type="color" id="c_btn_col" value="#333333" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Свечение кнопок квестов</span><input type="range" id="r_btn_glow" min="0" max="50" value="0" style="width:40%"><input type="color" id="c_btn_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
 
-                        <div class="param-row"><span data-i18n="Нижняя панель">Нижняя панель</span><input type="color" id="c_panel_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Прозрачность панели">Прозрачность панели</span><input type="range" id="r_panel_op" min="0" max="100" value="95" style="width:60%"></div>
+                        <div class="param-row"><span>Нижняя панель</span><input type="color" id="c_panel_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Прозрачность панели</span><input type="range" id="r_panel_op" min="0" max="100" value="95" style="width:60%"></div>
 
-                        <div class="param-row"><span data-i18n="Цвет шкал (Герой/Босс)">Цвет шкал (Герой/Босс)</span>
+                        <div class="param-row"><span>Цвет шкал (Герой/Босс)</span>
                             <div style="display:flex;gap:5px;">
                                 <input type="color" id="c_hp_hero" value="#00ff88" style="border:none;width:20px;height:20px;background:none;padding:0;">
                                 <input type="color" id="c_hp_boss" value="#ff3b30" style="border:none;width:20px;height:20px;background:none;padding:0;">
                             </div>
                         </div>
-                        <div class="param-row"><span data-i18n="Рамка шкал">Рамка шкал</span><input type="color" id="c_hp_border" value="#111111" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Свечение шкал">Свечение шкал</span><input type="range" id="r_hp_glow" min="0" max="50" value="0" style="width:40%"><input type="color" id="c_hp_glow" value="#8a2be2" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Рамка шкал</span><input type="color" id="c_hp_border" value="#111111" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Свечение шкал</span><input type="range" id="r_hp_glow" min="0" max="50" value="0" style="width:40%"><input type="color" id="c_hp_glow" value="#8a2be2" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
 
-                        <div class="param-row"><span data-i18n="Шрифт">Шрифт</span>
+                        <div class="param-row"><span>Шрифт</span>
                             <select id="s_font" class="fx-input" style="width:50%; padding: 4px; margin: 0; font-size:10px;">
                                 <option value="'Montserrat', sans-serif">Montserrat</option>
                                 <option value="'Rajdhani', sans-serif">Rajdhani</option>
@@ -314,97 +322,113 @@
                                 <option value="'Courier New', monospace">Courier New</option>
                             </select>
                         </div>
-                        <div class="param-row"><span data-i18n="Размер вопроса">Размер вопроса</span><input type="range" id="r_q_font_size" min="12" max="64" value="24" style="width:60%"></div>
-                        <div class="param-row"><span data-i18n="Цвет текста вопроса">Цвет текста вопроса</span><input type="color" id="c_q_text" value="#ffffff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span data-i18n="Размер ответа">Размер ответа</span><input type="range" id="r_a_font_size" min="10" max="48" value="18" style="width:60%"></div>
-                        <div class="param-row"><span data-i18n="Цвет текста задания">Цвет текста задания</span><input type="color" id="c_a_text" value="#ffffff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Размер вопроса</span><input type="range" id="r_q_font_size" min="12" max="64" value="24" style="width:60%"></div>
+                        <div class="param-row"><span>Цвет текста вопроса</span><input type="color" id="c_q_text" value="#ffffff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                        <div class="param-row"><span>Размер ответа</span><input type="range" id="r_a_font_size" min="10" max="48" value="18" style="width:60%"></div>
+                        <div class="param-row"><span>Цвет текста задания</span><input type="color" id="c_a_text" value="#ffffff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
                     </div>
 
                     <div class="control-group classic-only">
-                        <span class="control-label" data-i18n="Тексты игры">Тексты игры</span>
-                        <label class="control-label" for="i_game_title" data-i18n="Заголовок ( | = перенос)">Заголовок ( | = перенос)</label>
+                        <span class="control-label">Тексты игры</span>
+                        <label class="control-label" for="i_game_title">Заголовок ( | = перенос)</label>
                         <input type="text" class="fx-input" id="i_game_title">
-                        <label class="control-label" for="i_game_win" data-i18n="Победа">Победа</label>
+                        <label class="control-label" for="i_game_win">Победа</label>
                         <input type="text" class="fx-input" id="i_game_win">
-                        <label class="control-label" for="i_game_lose" data-i18n="Поражение">Поражение</label>
+                        <label class="control-label" for="i_game_lose">Поражение</label>
                         <input type="text" class="fx-input" id="i_game_lose">
-                        <label class="control-label" for="i_game_play" data-i18n="Кнопка старта">Кнопка старта</label>
+                        <label class="control-label" for="i_game_play">Кнопка старта</label>
                         <input type="text" class="fx-input" id="i_game_play">
                     </div>
-                    <div id="quest-list-container"><div class="control-group"><span class="control-label" data-i18n="Список заданий">Список заданий</span><div id="quest-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;"></div><button class="fx-btn" style="width:100%" onclick="app.addQuest()" data-i18n="+ ДОБАВИТЬ ЗАДАНИЕ">+ ДОБАВИТЬ ЗАДАНИЕ</button></div></div>
-                    <div id="quest-editor-panel"><div class="control-group"><span class="control-label" id="editor-title" data-i18n="РЕДАКТОР">РЕДАКТОР</span><div class="sub-tabs"><button class="sub-tab-link active" onclick="app.setQType('choice')" id="b_choice" data-i18n="ВЫБОР">ВЫБОР</button><button class="sub-tab-link" onclick="app.setQType('input')" id="b_input" data-i18n="ВВОД">ВВОД</button></div><span class="control-label" data-i18n="Текст вопроса">Текст вопроса</span><textarea class="fx-textarea" id="i_q_text" rows="2"></textarea><div id="area_choice"><span class="control-label" style="color:var(--green)" data-i18n="Верный ответ">Верный ответ</span><input type="text" class="fx-input" id="i_c_ans"><span class="control-label" style="color:var(--primary)" data-i18n="Неверные ответы">Неверные ответы</span><input type="text" class="fx-input" id="i_w1"><input type="text" class="fx-input" id="i_w2"></div><div id="area_input" style="display:none"><span class="control-label" style="color:var(--green)" data-i18n="Правильный текст">Правильный текст</span><input type="text" class="fx-input" id="i_in_ans"></div><button class="fx-btn" style="width:100%;margin-top:10px;background:var(--green);color:#000;border-color:var(--green)" onclick="app.saveQuest()" data-i18n="СОХРАНИТЬ">СОХРАНИТЬ</button></div></div>
+                    <div id="quest-list-container"><div class="control-group"><span class="control-label">Список заданий</span><div id="quest-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;"></div><button class="fx-btn" style="width:100%" onclick="app.addQuest()">+ ДОБАВИТЬ ЗАДАНИЕ</button></div></div>
+                    <div id="quest-editor-panel"><div class="control-group"><span class="control-label" id="editor-title">РЕДАКТОР</span><div class="sub-tabs"><button class="sub-tab-link active" onclick="app.setQType('choice')" id="b_choice">ВЫБОР</button><button class="sub-tab-link" onclick="app.setQType('input')" id="b_input">ВВОД</button></div><span class="control-label">Текст вопроса</span><textarea class="fx-textarea" id="i_q_text" rows="2"></textarea><div id="area_choice"><span class="control-label" style="color:var(--green)">Верный ответ</span><input type="text" class="fx-input" id="i_c_ans"><span class="control-label" style="color:var(--primary)">Неверные ответы</span><input type="text" class="fx-input" id="i_w1"><input type="text" class="fx-input" id="i_w2"></div><div id="area_input" style="display:none"><span class="control-label" style="color:var(--green)">Правильный текст</span><input type="text" class="fx-input" id="i_in_ans"></div><button class="fx-btn" style="width:100%;margin-top:10px;background:var(--green);color:#000;border-color:var(--green)" onclick="app.saveQuest()">СОХРАНИТЬ</button></div></div>
                 </div>
                 <div class="section-content arena-only" id="sec_impacts">
                     <div class="control-group">
-                        <label class="control-label" for="hit_correct" data-i18n="За верный ответ">За верный ответ</label>
+                        <label class="control-label" for="hit_correct">За верный ответ</label>
                         <div class="impact-option">
                             <select class="fx-input" id="hit_correct"></select>
-                            <input type="color" id="hit_correct_color" aria-label="Цвет удара за верный ответ" data-i18n-aria-label="Цвет удара за верный ответ">
-                            <button class="fx-btn impact-preview" onclick="app.previewImpact(true)" data-i18n="Показать удар героя">Показать удар героя</button>
+                            <input type="color" id="hit_correct_color" aria-label="Цвет удара за верный ответ">
+                            <button class="fx-btn impact-preview" onclick="app.previewImpact(true)">Показать удар героя</button>
                         </div>
                     </div>
                     <div class="control-group">
-                        <label class="control-label" for="hit_wrong" data-i18n="За ошибку">За ошибку</label>
+                        <label class="control-label" for="hit_wrong">За ошибку</label>
                         <div class="impact-option">
                             <select class="fx-input" id="hit_wrong"></select>
-                            <input type="color" id="hit_wrong_color" aria-label="Цвет удара за ошибку" data-i18n-aria-label="Цвет удара за ошибку">
-                            <button class="fx-btn impact-preview" onclick="app.previewImpact(false)" data-i18n="Показать удар босса">Показать удар босса</button>
+                            <input type="color" id="hit_wrong_color" aria-label="Цвет удара за ошибку">
+                            <button class="fx-btn impact-preview" onclick="app.previewImpact(false)">Показать удар босса</button>
                         </div>
                     </div>
                 </div>
                 <div class="section-content arena-only" id="sec_appearance">
                     <div class="control-group arena-appearance">
                         <label>
-                            <span class="control-label" data-i18n="Шрифт">Шрифт</span>
+                            <span class="control-label">Шрифт</span>
                             <select class="fx-input" id="arena_font"></select>
                         </label>
                         <div class="param-row">
-                            <label for="arena_question_size"><span data-i18n="Размер вопроса">Размер вопроса</span>
+                            <label for="arena_question_size"><span>Размер вопроса</span>
                                 <input type="range" id="arena_question_size" min="12" max="64" value="24">
                             </label>
                             <output for="arena_question_size" id="arena_question_value">24 px</output>
                         </div>
                         <div class="param-row">
-                            <label for="arena_answer_size"><span data-i18n="Размер ответа">Размер ответа</span>
+                            <label for="arena_answer_size"><span>Размер ответа</span>
                                 <input type="range" id="arena_answer_size" min="10" max="48" value="18">
                             </label>
                             <output for="arena_answer_size" id="arena_answer_value">18 px</output>
                         </div>
                         <label>
-                            <span class="control-label" data-i18n="Панель заданий">Панель заданий</span>
+                            <span class="control-label">Панель заданий</span>
                             <select class="fx-input" id="arena_panel_theme">
-                                <option value="dark" data-i18n="Тёмная">Тёмная</option>
-                                <option value="light" data-i18n="Светлая">Светлая</option>
-                                <option value="neutral" data-i18n="Нейтральная">Нейтральная</option>
+                                <option value="dark">Тёмная</option>
+                                <option value="light">Светлая</option>
+                                <option value="neutral">Нейтральная</option>
                             </select>
                         </label>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="i_arena_win">Окно победы</label>
+                        <div class="arena-result-fields">
+                            <input type="text" class="fx-input" id="i_arena_win">
+                            <input type="color" id="c_arena_win" aria-label="Цвет текста победы">
+                            <button type="button" class="fx-btn" onclick="app.setArenaResultPreview('win')">Предпросмотр победы</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="i_arena_lose">Окно поражения</label>
+                        <div class="arena-result-fields">
+                            <input type="text" class="fx-input" id="i_arena_lose">
+                            <input type="color" id="c_arena_lose" aria-label="Цвет текста поражения">
+                            <button type="button" class="fx-btn" onclick="app.setArenaResultPreview('lose')">Предпросмотр поражения</button>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="gen-panel">
                 <div style="display:flex;gap:6px;margin-bottom:8px;">
-                    <button class="fx-btn" style="flex:1" onclick="app.saveProject()" data-i18n="СОХРАНИТЬ ПРОЕКТ">СОХРАНИТЬ ПРОЕКТ</button>
-                    <button class="fx-btn" style="flex:1" onclick="document.getElementById('f_project').click()" data-i18n="ЗАГРУЗИТЬ ПРОЕКТ">ЗАГРУЗИТЬ ПРОЕКТ</button>
+                    <button class="fx-btn" style="flex:1" onclick="app.saveProject()">СОХРАНИТЬ ПРОЕКТ</button>
+                    <button class="fx-btn" style="flex:1" onclick="document.getElementById('f_project').click()">ЗАГРУЗИТЬ ПРОЕКТ</button>
                     <input type="file" id="f_project" hidden accept=".novboss,.json,application/json">
                 </div>
-                <button class="btn-lighten" onclick="app.lightenCode()" id="b_lighten" data-i18n="⚡ ОБЛЕГЧИТЬ КОД">⚡ ОБЛЕГЧИТЬ КОД</button>
+                <button class="btn-lighten" onclick="app.lightenCode()" id="b_lighten">⚡ ОБЛЕГЧИТЬ КОД</button>
                 <div class="optimize-status" id="optimize_status"></div>
-                <button class="fx-btn" style="width:100%;margin-bottom:8px" onclick="app.downloadHTML()" id="b_html" aria-describedby="html_export_status" data-i18n="HTML-файл">HTML-файл</button>
-                <div class="optimize-status" id="html_export_status" role="status" aria-live="polite" data-i18n="Браузерная версия для запуска без интернета">Браузерная версия для запуска без интернета</div>
-                <button class="btn-generate" onclick="app.generate()" id="b_gen" data-i18n="СКОПИРОВАТЬ КОД">СКОПИРОВАТЬ КОД</button>
-                <footer class="editor-copyright" data-i18n="Все права защищены и принадлежат Гальмиз Марии Александровне.">Все права защищены и принадлежат Гальмиз Марии Александровне.</footer>
+                <button class="fx-btn" style="width:100%;margin-bottom:8px" onclick="app.downloadHTML()" id="b_html" aria-describedby="html_export_status">HTML-файл</button>
+                <div class="optimize-status" id="html_export_status" role="status" aria-live="polite">Браузерная версия для запуска без интернета</div>
+                <button class="btn-generate" onclick="app.generate()" id="b_gen">СКОПИРОВАТЬ КОД</button>
+                <footer class="editor-copyright">Все права защищены и принадлежат Гальмиз Марии Александровне.</footer>
             </div>
         </div>
         <div class="stage" id="stage_bg">
             <div id="preview_title_overlay" style="position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:0.3s;pointer-events:none;">
                 <div id="prev_title_text" style="font-size:36px;color:#00e5ff;text-align:center;margin-bottom:30px;text-shadow:4px 4px 0 var(--primary);line-height:1.5;"></div>
-                <button id="prev_play_btn" onclick="app.testGame()" style="padding:15px 40px;border:2px solid;border-radius:50px;font-size:20px;font-weight:900;color:#fff; cursor:pointer; pointer-events:auto;" data-i18n="ИГРАТЬ">ИГРАТЬ</button>
+                <button id="prev_play_btn" onclick="app.testGame()" style="padding:15px 40px;border:2px solid;border-radius:50px;font-size:20px;font-weight:900;color:#fff; cursor:pointer; pointer-events:auto;">ИГРАТЬ</button>
             </div>
             
             <div class="preview-hud" id="preview-hud">
                 <div class="hud-player" data-side="hero"><span class="hud-char-name" id="p_h_name"></span><div class="hp-bar-preview"><div id="hp_h_preview" class="hp-fill-preview" style="background:var(--green); width:50%;"></div></div></div>
                 <div class="timer-preview" id="p_timer">05:00</div>
-                <button class="fx-btn arena-only" onclick="app.showArenaEditorScreen(true)" data-i18n="К выбору бойцов">К выбору бойцов</button>
+                <button class="fx-btn arena-only" onclick="app.showArenaEditorScreen(true)">К выбору бойцов</button>
                 <div class="hud-player right" data-side="boss"><span class="hud-char-name" id="p_b_name"></span><div class="hp-bar-preview"><div id="hp_b_preview" class="hp-fill-preview" style="background:var(--red); width:50%;"></div></div></div>
             </div>
             <div class="battle-area">
@@ -413,11 +437,15 @@
             </div>
             <div class="quest-dock">
                  <div class="q-preview-nav" style="position: absolute; top: 10px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px;">
-                    <button id="prev_q_btn" aria-label="Предыдущее задание" class="fx-btn" onclick="app.prevPreviewQuest()" data-i18n-aria-label="Предыдущее задание">◀</button>
-                    <button id="next_q_btn" aria-label="Следующее задание" class="fx-btn" onclick="app.nextPreviewQuest()" data-i18n-aria-label="Следующее задание">▶</button>
+                    <button id="prev_q_btn" aria-label="Предыдущее задание" class="fx-btn" onclick="app.prevPreviewQuest()">◀</button>
+                    <button id="next_q_btn" aria-label="Следующее задание" class="fx-btn" onclick="app.nextPreviewQuest()">▶</button>
                 </div>
                 <div class="q-preview-text" id="prev_q_text"></div>
                 <div class="q-preview-btns" id="prev_q_btns"></div>
+                <div id="arena_result_preview" hidden>
+                    <div id="arena_result_heading"></div>
+                    <button type="button" class="fx-btn" onclick="app.setArenaResultPreview(null)">К вопросу</button>
+                </div>
             </div>
             <div class="arena-only" id="arena_editor_screen" hidden></div>
         </div>
@@ -553,123 +581,10 @@
         const interfaceLanguages = { ru: 'Русский', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano' };
         // Each row follows the order of the non-Russian languages in interfaceLanguages.
         const translatedText = {
-            "Классика": ["Classic", "Clásico", "Classique", "Klassisch", "Classico"],
-            "Выбор ученика": ["Student selection", "Elección del estudiante", "Choix de l’élève", "Schülerauswahl", "Scelta dello studente"],
-            "ПЕРСОНАЖИ": ["Fighters", "Luchadores", "Combattants", "Kämpfer", "Combattenti"],
-            "ЗАДАНИЯ": ["Questions", "Preguntas", "Questions", "Aufgaben", "Domande"],
-            "ЭФФЕКТЫ": ["Effects", "Efectos", "Effets", "Effekte", "Effetti"],
-            "ОФОРМЛЕНИЕ": ["Appearance", "Diseño", "Apparence", "Darstellung", "Aspetto"],
-            "ГЕРОЙ": ["Hero", "Héroe", "Héros", "Held", "Eroe"],
-            "БОСС": ["Boss", "Jefe", "Boss", "Boss", "Boss"],
             "Герой": ["Hero", "Héroe", "Héros", "Held", "Eroe"],
             "Босс": ["Boss", "Jefe", "Boss", "Boss", "Boss"],
-            "Имя Героя": ["Hero name", "Nombre del héroe", "Nom du héros", "Name des Helden", "Nome dell’eroe"],
-            "Изображение или GIF (файл)": ["Image or GIF file", "Archivo de imagen o GIF", "Fichier image ou GIF", "Bild- oder GIF-Datei", "File immagine o GIF"],
-            "ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ / GIF": ["Upload image or GIF", "Subir imagen o GIF", "Importer une image ou un GIF", "Bild oder GIF hochladen", "Carica immagine o GIF"],
-            "Изображение (URL)": ["Image URL", "URL de la imagen", "URL de l’image", "Bild-URL", "URL dell’immagine"],
-            "ИСПОЛЬЗОВАТЬ": ["Use", "Usar", "Utiliser", "Verwenden", "Usa"],
-            "Анимация": ["Animation", "Animación", "Animation", "Animation", "Animazione"],
-            "Параметры": ["Settings", "Ajustes", "Réglages", "Einstellungen", "Impostazioni"],
-            "Размер": ["Size", "Tamaño", "Taille", "Größe", "Dimensione"],
-            "Свечение": ["Glow", "Brillo", "Lueur", "Leuchten", "Bagliore"],
-            "Скорость анимации": ["Animation speed", "Velocidad de animación", "Vitesse d’animation", "Animationsgeschwindigkeit", "Velocità di animazione"],
-            "Приземление (низ ↔ верх)": ["Vertical position", "Posición vertical", "Position verticale", "Vertikale Position", "Posizione verticale"],
-            "Отступ от края": ["Distance from edge", "Distancia al borde", "Distance du bord", "Randabstand", "Distanza dal bordo"],
-            "Имя Босса": ["Boss name", "Nombre del jefe", "Nom du boss", "Name des Bosses", "Nome del boss"],
-            "Локации и Музыка": ["Arenas and music", "Arenas y música", "Arènes et musique", "Arenen und Musik", "Arene e musica"],
-            "Добавить локацию по URL": ["Add arena by URL", "Añadir arena por URL", "Ajouter une arène par URL", "Arena per URL hinzufügen", "Aggiungi arena da URL"],
-            "ДОБАВИТЬ URL": ["Add URL", "Añadir URL", "Ajouter l’URL", "URL hinzufügen", "Aggiungi URL"],
-            "Загрузить локации из файлов": ["Upload arena files", "Subir archivos de arenas", "Importer des fichiers d’arènes", "Arena-Dateien hochladen", "Carica file delle arene"],
-            "+ ЗАГРУЗИТЬ ИЗ ФАЙЛОВ": ["+ Upload files", "+ Subir archivos", "+ Importer des fichiers", "+ Dateien hochladen", "+ Carica file"],
-            "ЗАГРУЗИТЬ МУЗЫКУ": ["Upload music", "Subir música", "Importer de la musique", "Musik hochladen", "Carica musica"],
-            "Настройки Игры": ["Game settings", "Ajustes del juego", "Paramètres du jeu", "Spieleinstellungen", "Impostazioni di gioco"],
-            "Показывать титульный экран": ["Show title screen", "Mostrar pantalla inicial", "Afficher l’écran titre", "Titelbildschirm anzeigen", "Mostra schermata iniziale"],
-            "Таймер (мин)": ["Timer (min)", "Temporizador (min)", "Minuteur (min)", "Timer (Min.)", "Timer (min)"],
-            "мин": ["min", "min", "min", "Min.", "min"],
-            "Дизайн и Интерфейс": ["Layout and interface", "Diseño e interfaz", "Mise en page et interface", "Layout und Oberfläche", "Layout e interfaccia"],
-            "Цвет фона": ["Background color", "Color de fondo", "Couleur de fond", "Hintergrundfarbe", "Colore di sfondo"],
-            "Прозрачность фона (%)": ["Background opacity (%)", "Opacidad del fondo (%)", "Opacité du fond (%)", "Hintergrunddeckkraft (%)", "Opacità dello sfondo (%)"],
-            "Фон титульного экрана": ["Title screen background", "Fondo de pantalla inicial", "Fond de l’écran titre", "Hintergrund des Titelbildschirms", "Sfondo della schermata iniziale"],
-            "Прозрачность титульного (%)": ["Title screen opacity (%)", "Opacidad de pantalla inicial (%)", "Opacité de l’écran titre (%)", "Deckkraft des Titelbildschirms (%)", "Opacità della schermata iniziale (%)"],
-            "Цвет названия (Осн./Тень)": ["Title and shadow colors", "Colores de título y sombra", "Couleurs du titre et de l’ombre", "Titel- und Schattenfarbe", "Colori del titolo e dell’ombra"],
-            "Цвет текста победы": ["Victory text color", "Color del texto de victoria", "Couleur du texte de victoire", "Farbe des Siegtexts", "Colore del testo di vittoria"],
-            "Цвет текста поражения": ["Defeat text color", "Color del texto de derrota", "Couleur du texte de défaite", "Farbe des Niederlagentexts", "Colore del testo di sconfitta"],
-            "Цвет кнопки \"Играть\"": ["Play button color", "Color del botón de inicio", "Couleur du bouton Jouer", "Farbe der Startschaltfläche", "Colore del pulsante Gioca"],
-            "Прозрачность кн. \"Играть\"": ["Play button opacity", "Opacidad del botón de inicio", "Opacité du bouton Jouer", "Deckkraft der Startschaltfläche", "Opacità del pulsante Gioca"],
-            "Свечение кн. \"Играть\"": ["Play button glow", "Brillo del botón de inicio", "Lueur du bouton Jouer", "Leuchten der Startschaltfläche", "Bagliore del pulsante Gioca"],
-            "Разделительная линия": ["Divider line", "Línea divisoria", "Ligne de séparation", "Trennlinie", "Linea di separazione"],
-            "Фон таймера": ["Timer background", "Fondo del temporizador", "Fond du minuteur", "Timer-Hintergrund", "Sfondo del timer"],
-            "Текст таймера": ["Timer text", "Texto del temporizador", "Texte du minuteur", "Timer-Text", "Testo del timer"],
-            "Цвет плашек имен": ["Nameplate color", "Color de las tarjetas de nombre", "Couleur des cartouches de nom", "Farbe der Namensschilder", "Colore delle targhette dei nomi"],
-            "Прозрачность плашек": ["Nameplate opacity", "Opacidad de las tarjetas de nombre", "Opacité des cartouches de nom", "Deckkraft der Namensschilder", "Opacità delle targhette dei nomi"],
-            "Цвет кнопок квестов": ["Answer button color", "Color de los botones de respuesta", "Couleur des boutons de réponse", "Farbe der Antwortschaltflächen", "Colore dei pulsanti di risposta"],
-            "Свечение кнопок квестов": ["Answer button glow", "Brillo de los botones de respuesta", "Lueur des boutons de réponse", "Leuchten der Antwortschaltflächen", "Bagliore dei pulsanti di risposta"],
-            "Нижняя панель": ["Bottom panel", "Panel inferior", "Panneau inférieur", "Unteres Feld", "Pannello inferiore"],
-            "Прозрачность панели": ["Panel opacity", "Opacidad del panel", "Opacité du panneau", "Deckkraft des Felds", "Opacità del pannello"],
-            "Цвет шкал (Герой/Босс)": ["Health colors (hero/boss)", "Colores de vida (héroe/jefe)", "Couleurs de vie (héros/boss)", "Lebensfarben (Held/Boss)", "Colori salute (eroe/boss)"],
-            "Рамка шкал": ["Health bar border", "Borde de barras de vida", "Bordure des barres de vie", "Rahmen der Lebensleisten", "Bordo delle barre della salute"],
-            "Свечение шкал": ["Health bar glow", "Brillo de barras de vida", "Lueur des barres de vie", "Leuchten der Lebensleisten", "Bagliore delle barre della salute"],
-            "Шрифт": ["Font", "Fuente", "Police", "Schriftart", "Carattere"],
-            "Размер вопроса": ["Question size", "Tamaño de la pregunta", "Taille de la question", "Schriftgröße der Frage", "Dimensione della domanda"],
-            "Цвет текста вопроса": ["Question text color", "Color del texto de la pregunta", "Couleur du texte de la question", "Textfarbe der Frage", "Colore del testo della domanda"],
-            "Размер ответа": ["Answer size", "Tamaño de la respuesta", "Taille des réponses", "Schriftgröße der Antworten", "Dimensione delle risposte"],
-            "Цвет текста задания": ["Answer text color", "Color del texto de las respuestas", "Couleur du texte des réponses", "Textfarbe der Antworten", "Colore del testo delle risposte"],
-            "Язык интерфейса": ["Interface language", "Idioma de la interfaz", "Langue de l’interface", "Sprache der Oberfläche", "Lingua dell’interfaccia"],
-            "Тексты игры": ["Game text", "Textos del juego", "Textes du jeu", "Spieltexte", "Testi del gioco"],
-            "Заголовок ( | = перенос)": ["Title ( | = line break)", "Título ( | = salto de línea)", "Titre ( | = saut de ligne)", "Titel ( | = Zeilenumbruch)", "Titolo ( | = a capo)"],
-            "Победа": ["Victory", "Victoria", "Victoire", "Sieg", "Vittoria"],
-            "Поражение": ["Defeat", "Derrota", "Défaite", "Niederlage", "Sconfitta"],
-            "Кнопка старта": ["Start button", "Botón de inicio", "Bouton de démarrage", "Startschaltfläche", "Pulsante di avvio"],
-            "Список заданий": ["Question list", "Lista de preguntas", "Liste des questions", "Aufgabenliste", "Elenco delle domande"],
-            "+ ДОБАВИТЬ ЗАДАНИЕ": ["+ Add question", "+ Añadir pregunta", "+ Ajouter une question", "+ Aufgabe hinzufügen", "+ Aggiungi domanda"],
-            "РЕДАКТОР": ["Editor", "Editor", "Éditeur", "Editor", "Editor"],
-            "ВЫБОР": ["Multiple choice", "Opción múltiple", "Choix multiple", "Mehrfachauswahl", "Scelta multipla"],
-            "ВВОД": ["Text input", "Respuesta escrita", "Réponse écrite", "Texteingabe", "Risposta scritta"],
-            "Текст вопроса": ["Question text", "Texto de la pregunta", "Texte de la question", "Fragetext", "Testo della domanda"],
             "Верный ответ": ["Correct answer", "Respuesta correcta", "Bonne réponse", "Richtige Antwort", "Risposta corretta"],
-            "Неверные ответы": ["Incorrect answers", "Respuestas incorrectas", "Réponses incorrectes", "Falsche Antworten", "Risposte errate"],
-            "Правильный текст": ["Expected answer", "Respuesta esperada", "Réponse attendue", "Erwartete Antwort", "Risposta attesa"],
-            "СОХРАНИТЬ": ["Save", "Guardar", "Enregistrer", "Speichern", "Salva"],
-            "За верный ответ": ["On a correct answer", "Por una respuesta correcta", "En cas de bonne réponse", "Bei richtiger Antwort", "Per una risposta corretta"],
-            "Показать удар героя": ["Preview the hero’s hit", "Ver el golpe del héroe", "Voir l’attaque du héros", "Angriff des Helden ansehen", "Mostra l’attacco dell’eroe"],
-            "За ошибку": ["On an incorrect answer", "Por una respuesta incorrecta", "En cas d’erreur", "Bei falscher Antwort", "Per una risposta errata"],
-            "Показать удар босса": ["Preview the boss’s hit", "Ver el golpe del jefe", "Voir l’attaque du boss", "Angriff des Bosses ansehen", "Mostra l’attacco del boss"],
-            "СОХРАНИТЬ ПРОЕКТ": ["Save project", "Guardar proyecto", "Enregistrer le projet", "Projekt speichern", "Salva progetto"],
-            "ЗАГРУЗИТЬ ПРОЕКТ": ["Load project", "Cargar proyecto", "Charger le projet", "Projekt laden", "Carica progetto"],
-            "⚡ ОБЛЕГЧИТЬ КОД": ["⚡ Reduce code size", "⚡ Reducir el tamaño del código", "⚡ Alléger le code", "⚡ Code verkleinern", "⚡ Riduci il codice"],
-            "HTML-файл": ["HTML file", "Archivo HTML", "Fichier HTML", "HTML-Datei", "File HTML"],
-            "Браузерная версия для запуска без интернета": ["Browser version for offline play", "Versión web para jugar sin conexión", "Version web jouable hors ligne", "Browser-Version zum Offline-Spielen", "Versione web per giocare offline"],
-            "СКОПИРОВАТЬ КОД": ["Copy code", "Copiar código", "Copier le code", "Code kopieren", "Copia codice"],
             "ИГРАТЬ": ["PLAY", "JUGAR", "JOUER", "SPIELEN", "GIOCA"],
-            "К выбору бойцов": ["Back to fighter selection", "Volver a elegir luchadores", "Revenir au choix des combattants", "Zur Kämpferauswahl", "Torna alla scelta dei combattenti"],
-            "Панель заданий": ["Question panel", "Panel de preguntas", "Panneau des questions", "Aufgabenfeld", "Pannello delle domande"],
-            "Тёмная": ["Dark", "Oscuro", "Sombre", "Dunkel", "Scuro"],
-            "Светлая": ["Light", "Claro", "Clair", "Hell", "Chiaro"],
-            "Нейтральная": ["Neutral", "Neutro", "Neutre", "Neutral", "Neutro"],
-            "Все права защищены и принадлежат Гальмиз Марии Александровне.": ["All rights reserved by Maria Alexandrovna Galmiz.", "Todos los derechos reservados a Maria Alexandrovna Galmiz.", "Tous droits réservés à Maria Alexandrovna Galmiz.", "Alle Rechte liegen bei Maria Alexandrovna Galmiz.", "Tutti i diritti riservati a Maria Alexandrovna Galmiz."],
-            "Режим игры": ["Game mode", "Modo de juego", "Mode de jeu", "Spielmodus", "Modalità di gioco"],
-            "Вставьте URL": ["Paste the URL", "Pega la URL", "Collez l’URL", "URL einfügen", "Incolla l’URL"],
-            "URL локации": ["Arena URL", "URL de la arena", "URL de l’arène", "Arena-URL", "URL dell’arena"],
-            "Цвет удара за верный ответ": ["Color of the hit for a correct answer", "Color del golpe por respuesta correcta", "Couleur de l’attaque après une bonne réponse", "Angriffsfarbe bei richtiger Antwort", "Colore del colpo per una risposta corretta"],
-            "Цвет удара за ошибку": ["Color of the hit for an incorrect answer", "Color del golpe por respuesta incorrecta", "Couleur de l’attaque en cas d’erreur", "Angriffsfarbe bei falscher Antwort", "Colore del colpo per una risposta errata"],
-            "Предыдущее задание": ["Previous question", "Pregunta anterior", "Question précédente", "Vorherige Aufgabe", "Domanda precedente"],
-            "Следующее задание": ["Next question", "Pregunta siguiente", "Question suivante", "Nächste Aufgabe", "Domanda successiva"],
-            "Световой разрез": ["Light slash", "Corte de luz", "Entaille lumineuse", "Lichtschnitt", "Fendente di luce"],
-            "Цепная молния": ["Chain lightning", "Rayo en cadena", "Éclair en chaîne", "Kettenblitz", "Fulmine a catena"],
-            "Ударная волна": ["Shockwave", "Onda de choque", "Onde de choc", "Schockwelle", "Onda d’urto"],
-            "Ледяной раскол": ["Ice fracture", "Estallido de hielo", "Fracture de glace", "Eisbruch", "Frattura di ghiaccio"],
-            "Покой": ["Idle", "Reposo", "Repos", "Ruhe", "Riposo"],
-            "Парение": ["Hover", "Flotar", "Lévitation", "Schweben", "Fluttuazione"],
-            "Пульс": ["Pulse", "Pulso", "Pulsation", "Pulsieren", "Pulsazione"],
-            "Тряска": ["Shake", "Sacudida", "Secousse", "Zittern", "Scossa"],
-            "Глюк": ["Glitch", "Fallo visual", "Glitch", "Bildstörung", "Glitch"],
-            "Вращение": ["Spin", "Giro", "Rotation", "Drehung", "Rotazione"],
-            "Неон": ["Neon", "Neón", "Néon", "Neon", "Neon"],
-            "Шатание": ["Wobble", "Tambaleo", "Oscillation", "Taumeln", "Barcollamento"],
-            "Качание": ["Swing", "Balanceo", "Balancement", "Schwingen", "Oscillazione"],
-            "Прыжок": ["Bounce", "Salto", "Rebond", "Sprung", "Salto"],
-            "Переворот": ["Flip", "Voltereta", "Retournement", "Überschlag", "Capriola"],
-            "Призрак": ["Ghost", "Fantasma", "Fantôme", "Geist", "Fantasma"],
             "Выбери бойцов": ["Choose your fighters", "Elige tus luchadores", "Choisis tes combattants", "Wähle deine Kämpfer", "Scegli i tuoi combattenti"],
             "Твой боец": ["Your fighter", "Tu luchador", "Ton combattant", "Dein Kämpfer", "Il tuo combattente"],
             "Выбери своего бойца": ["Select your fighter", "Elige a tu luchador", "Choisis ton combattant", "Wähle deinen Kämpfer", "Scegli il tuo combattente"],
@@ -681,33 +596,6 @@
             "ТЫ ПРОИГРАЛ!": ["YOU LOSE!", "¡HAS PERDIDO!", "TU AS PERDU !", "DU HAST VERLOREN!", "HAI PERSO!"],
             "Ваш ответ…": ["Your answer…", "Tu respuesta…", "Ta réponse…", "Deine Antwort…", "La tua risposta…"],
             "Ответить": ["Check answer", "Comprobar", "Valider", "Antwort prüfen", "Conferma"],
-            "Новый вопрос": ["New question", "Pregunta nueva", "Nouvelle question", "Neue Aufgabe", "Nuova domanda"],
-            "Настройте задания…": ["Add some questions…", "Añade preguntas…", "Ajoutez des questions…", "Aufgaben hinzufügen…", "Aggiungi delle domande…"],
-            "ЗАДАНИЕ #{n}": ["QUESTION #{n}", "PREGUNTA #{n}", "QUESTION Nº {n}", "AUFGABE NR. {n}", "DOMANDA N. {n}"],
-            "Удалить задание #{n}?": ["Delete question #{n}?", "¿Eliminar la pregunta {n}?", "Supprimer la question nº {n} ?", "Aufgabe Nr. {n} löschen?", "Eliminare la domanda {n}?"],
-            "ОТМЕНА": ["Cancel", "Cancelar", "Annuler", "Abbrechen", "Annulla"],
-            "УДАЛИТЬ": ["Delete", "Eliminar", "Supprimer", "Löschen", "Elimina"],
-            "Редактировать": ["Edit", "Editar", "Modifier", "Bearbeiten", "Modifica"],
-            "Удалить": ["Delete", "Eliminar", "Supprimer", "Löschen", "Elimina"],
-            "Локация {n}": ["Arena {n}", "Arena {n}", "Arène {n}", "Arena {n}", "Arena {n}"],
-            "Сколько будет $2 + 2$?": ["What is $2 + 2$?", "¿Cuánto es $2 + 2$?", "Combien font $2 + 2$ ?", "Wie viel ist $2 + 2$?", "Quanto fa $2 + 2$?"],
-            "Файл": ["File", "Archivo", "Fichier", "Datei", "File"],
-            "Файл не является проектом NovBoss": ["This file is not a NovBoss project", "El archivo no es un proyecto de NovBoss", "Ce fichier n’est pas un projet NovBoss", "Diese Datei ist kein NovBoss-Projekt", "Il file non è un progetto NovBoss"],
-            "Не удалось загрузить проект": ["Could not load the project", "No se pudo cargar el proyecto", "Impossible de charger le projet", "Projekt konnte nicht geladen werden", "Impossibile caricare il progetto"],
-            "ОПТИМИЗАЦИЯ…": ["Optimizing…", "Optimizando…", "Optimisation…", "Wird optimiert…", "Ottimizzazione…"],
-            "Сжимаю изображения": ["Compressing images", "Comprimiendo imágenes", "Compression des images", "Bilder werden komprimiert", "Compressione delle immagini"],
-            "Скопировано: {size} · меньше на {saved}": ["Copied: {size} · reduced by {saved}", "Copiado: {size} · reducción de {saved}", "Copié : {size} · réduit de {saved}", "Kopiert: {size} · um {saved} kleiner", "Copiato: {size} · ridotto di {saved}"],
-            "✓ КОД ОБЛЕГЧЁН И СКОПИРОВАН": ["✓ Smaller code copied", "✓ Código reducido y copiado", "✓ Code allégé et copié", "✓ Verkleinerter Code kopiert", "✓ Codice ridotto e copiato"],
-            "Не удалось облегчить код": ["Could not reduce code size", "No se pudo reducir el código", "Impossible d’alléger le code", "Code konnte nicht verkleinert werden", "Impossibile ridurre il codice"],
-            "Не удалось встроить ресурс {url}. Проверьте подключение к интернету.": ["Could not embed {url}. Check your internet connection.", "No se pudo integrar {url}. Comprueba tu conexión a Internet.", "Impossible d’intégrer {url}. Vérifiez la connexion Internet.", "{url} konnte nicht eingebettet werden. Prüfe die Internetverbindung.", "Impossibile incorporare {url}. Controlla la connessione a Internet."],
-            "Не удалось прочитать ресурс для HTML-файла": ["Could not read the resource for the HTML file", "No se pudo leer el recurso para el archivo HTML", "Impossible de lire la ressource pour le fichier HTML", "Ressource für die HTML-Datei konnte nicht gelesen werden", "Impossibile leggere la risorsa per il file HTML"],
-            "ПОДГОТОВКА HTML…": ["Preparing HTML…", "Preparando HTML…", "Préparation du HTML…", "HTML wird vorbereitet…", "Preparazione HTML…"],
-            "Подготавливаю файл игры…": ["Preparing the game file…", "Preparando el archivo del juego…", "Préparation du fichier de jeu…", "Spieldatei wird vorbereitet…", "Preparazione del file di gioco…"],
-            "HTML-файл сохранён. Откройте его в браузере — интернет больше не нужен.": ["HTML file saved. Open it in your browser to play offline.", "Archivo HTML guardado. Ábrelo en el navegador para jugar sin conexión.", "Fichier HTML enregistré. Ouvrez-le dans le navigateur pour jouer hors ligne.", "HTML-Datei gespeichert. Öffne sie im Browser, um offline zu spielen.", "File HTML salvato. Aprilo nel browser per giocare offline."],
-            "Не удалось сохранить HTML-файл": ["Could not save the HTML file", "No se pudo guardar el archivo HTML", "Impossible d’enregistrer le fichier HTML", "HTML-Datei konnte nicht gespeichert werden", "Impossibile salvare il file HTML"],
-            "ГОТОВО!": ["COPIED!", "¡COPIADO!", "COPIÉ !", "KOPIERT!", "COPIATO!"],
-            "ЗАКРЫТЬ ТЕСТ": ["Close test", "Cerrar prueba", "Fermer le test", "Test schließen", "Chiudi prova"],
-            "Проверка игры": ["Game test", "Prueba del juego", "Test du jeu", "Spieltest", "Prova di gioco"],
             "Звук": ["Sound", "Sonido", "Son", "Ton", "Audio"],
             "Музыка": ["Music", "Música", "Musique", "Musik", "Musica"]
         };
@@ -1081,16 +969,39 @@
                 font-size:10px; font-weight:700; line-height:1.13; padding:9px 4px 4px;
             }
             .arena-venue-choice[aria-pressed="true"] { border-color:var(--boss-color); box-shadow:0 0 0 1px var(--boss-color); }
-            .arena-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:9px 16px; padding-top:14px; }
-            .arena-theme-control { display:inline-flex; align-items:center; gap:6px; color:#fff; font:600 12px/1.2 Arial,sans-serif; }
-            .arena-theme-control select { background:#151b25; color:#fff; color-scheme:dark; border:1px solid #70808f; border-radius:6px; font:inherit; padding:6px 8px; max-width:100%; }
-            .arena-theme-control select:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+            .arena-footer { display:flex; justify-content:flex-end; padding-top:14px; }
             .arena-overlay .arena-start {
                 border:1px solid #fff3c6; background:linear-gradient(135deg,#fff1c1,var(--boss-color));
                 color:#21170f; border-radius:8px; padding:9px 22px;
                 font-size:16px; font-weight:900; box-shadow:0 4px 14px #0005;
             }
             .arena-start:hover { filter:brightness(1.12); }
+            .arena-game .arena-overlay { container-type:size; overflow:hidden; }
+            .arena-game .arena-shell {
+                height:100%; min-height:0;
+                display:grid; gap:clamp(3px,1cqh,9px);
+                grid-template-rows:auto minmax(0,2.1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto;
+                padding:clamp(5px,2.1cqh,20px) clamp(8px,2.3cqw,40px);
+            }
+            .arena-game :is(.arena-heading,.arena-roster-heading,.arena-list-heading) { margin:0; }
+            .arena-game .arena-heading h1 { font-size:clamp(15px,min(4.5cqw,5.3cqh),39px); }
+            .arena-game :is(.arena-roster-heading,.arena-list-heading) { font-size:clamp(8px,2.3cqh,12px); }
+            .arena-game .arena-venue { height:auto; min-height:0; border-radius:clamp(6px,2cqh,14px); }
+            .arena-game .arena-slot { padding:clamp(2px,1.3cqh,10px); }
+            .arena-game .arena-slot-info { gap:clamp(1px,.5cqh,4px); padding:clamp(2px,1cqh,8px); }
+            .arena-game .arena-slot-role { font-size:clamp(7px,1.8cqh,10px); }
+            .arena-game .arena-slot-name { font-size:clamp(9px,2.9cqh,17px); }
+            .arena-game .arena-slot-bar { height:clamp(3px,1cqh,6px); }
+            .arena-game .arena-versus { font-size:clamp(20px,min(6cqw,13cqh),71px); }
+            .arena-game :is(.arena-roster,.arena-venues) { min-height:0; grid-auto-rows:minmax(0,1fr); gap:clamp(2px,.7cqh,6px); }
+            .arena-game :is(.arena-fighter,.arena-venue-choice) { min-height:0; max-height:none; aspect-ratio:auto; }
+            .arena-game .arena-venue-choice span {
+                display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+                overflow:hidden; font-size:clamp(7px,min(1.9cqw,2.1cqh),11px);
+                padding:clamp(2px,.8cqh,7px) 4px 3px;
+            }
+            .arena-game .arena-footer { padding:0; }
+            .arena-game .arena-start { font-size:clamp(11px,3cqh,16px); padding:clamp(3px,1.4cqh,9px) clamp(10px,2.8cqw,22px); }
             .arena-game .scene { max-width:none; max-height:none; aspect-ratio:auto; }
             .arena-game .hud { padding:clamp(10px,2vw,24px); align-items:center; }
             .arena-game .player-info {
@@ -1113,10 +1024,10 @@
             .arena-game .ui-panel {
                 position:relative; width:100%; flex-shrink:0; min-height:0; max-height:46%; overflow:auto;
                 gap:10px; padding:clamp(10px,2vw,20px);
-                background:var(--arena-panel-bg); border-image:var(--arena-panel-border) 1;
+                background:var(--arena-panel-bg); border-image:var(--arena-panel-border) 1; scrollbar-width:none;
             }
+            .arena-game .ui-panel::-webkit-scrollbar { display:none; }
             .arena-game .q-text { color:var(--arena-ink); overflow-wrap:anywhere; }
-            .arena-game .ui-panel h2 { color:var(--arena-ink) !important; text-shadow:0 0 16px var(--arena-mid) !important; text-align:center; }
             .arena-game #q-inputs { max-width:100%; }
             .arena-game :is(.game-btn,input[type=text]) {
                 min-width:0; max-width:100%; overflow-wrap:anywhere; padding:10px clamp(12px,3vw,30px);
@@ -1135,13 +1046,18 @@
                 .arena-venue { gap:16px; }
                 .arena-slot { padding-inline:5px; }
             }
+            @container (max-aspect-ratio:3/4) {
+                .arena-game .arena-shell { grid-template-rows:auto minmax(0,1.3fr) auto minmax(0,1.25fr) auto minmax(0,1.45fr) auto; }
+            }
+            @container (max-height:430px) and (min-aspect-ratio:4/3) {
+                .arena-game .arena-roster { grid-template-columns:repeat(15,minmax(0,1fr)); }
+                .arena-game .arena-venues { grid-template-columns:repeat(8,minmax(0,1fr)); }
+            }
             @media (max-width:560px) {
                 .arena-game .btns { gap:7px; }
                 .arena-game .char-wrap { width:42%; height:74%; }
                 .arena-game .hero-wrap { left:3%; }
                 .arena-game .boss-wrap { right:3%; }
-                .arena-game .hud .arena-theme-control { display:grid; gap:3px; flex-shrink:0; max-width:34%; text-align:center; font-size:10px; }
-                .arena-game .hud .arena-theme-control select { padding:4px; }
             }
             @media (prefers-reduced-motion:reduce) {
                 .arena-game *, .arena-overlay * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
@@ -1153,22 +1069,11 @@
             return {
                 title: t('Выбери бойцов'), hero: t('Твой боец'), boss: t('Босс'),
                 chooseHero: t('Выбери своего бойца'), chooseBoss: t('Выбери босса'),
-                chooseArena: t('Выбери арену'), start: t('К бою'), panel: t('Панель заданий'),
-                themes: Object.fromEntries(Object.entries(arenaPanelThemes).map(([id, name]) => [id, t(name)]))
+                chooseArena: t('Выбери арену'), start: t('К бою')
             };
         }
 
-        function getThemeSwitch(labels, theme) {
-            return `<label class="arena-theme-control">
-                <span>${labels.panel}</span>
-                <select data-theme-switch>
-                    ${Object.entries(labels.themes).map(([value, name]) =>
-                        `<option value="${value}"${theme === value ? ' selected' : ''}>${name}</option>`).join('')}
-                </select>
-            </label>`;
-        }
-
-        function getArenaOverlay(labels, theme) {
+        function getArenaOverlay(labels) {
             return `<section class="arena-overlay" id="start-overlay" aria-labelledby="arena-title">
                 <div class="arena-shell">
                     <header class="arena-heading"><h1 id="arena-title">${labels.title}</h1></header>
@@ -1188,7 +1093,6 @@
                     <h2 class="arena-list-heading" id="arena-list-label">${labels.chooseArena}</h2>
                     <div class="arena-venues" id="arena-list" role="group" aria-labelledby="arena-list-label"></div>
                     <footer class="arena-footer">
-                        ${theme ? getThemeSwitch(labels, theme) : ''}
                         <button type="button" class="arena-start" id="arena-start">${labels.start} →</button>
                     </footer>
                 </div>
@@ -1297,20 +1201,31 @@
             document.getElementById('q-text')?.focus({ preventScroll: true });
         }
 
-        function bindThemeSwitches() {
-            const switches = document.querySelectorAll('[data-theme-switch]');
-            for (const control of switches) {
-                control.addEventListener('change', () => {
-                    document.body.dataset.panelTheme = control.value;
-                    for (const other of switches) other.value = control.value;
-                });
+        const roundResultStyles = `
+            .round-result-title {
+                margin:0; max-width:100%; overflow-wrap:anywhere; text-align:center;
+                font-size:clamp(22px,6vw,40px); color:var(--result-color);
+                text-shadow:0 1px 2px #10141c, 0 0 20px var(--result-color);
             }
+        `;
+
+        function renderRoundResult(container, message, color) {
+            const heading = document.createElement('h2');
+            heading.className = 'round-result-title';
+            heading.textContent = message;
+            heading.style.setProperty('--result-color', color);
+            container.replaceChildren(heading);
+        }
+
+        function getClassicFighterName(inputId, defaultName, language) {
+            const name = document.getElementById(inputId).value;
+            return name === defaultName ? translate(language, defaultName) : name;
         }
 
         const scriptData = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
         const app={previewQuestIndex:0,currentQuestIndex:-1,quests:[],locations:[],musicFile:null,gameLang:'ru',
-        arenaSelection:{hero:0,boss:1,arena:0}, gameTexts:{},
+        arenaSelection:{hero:0,boss:1,arena:0}, arenaResultPreview:null, gameTexts:{},
         data:{
             hero:{src:'',anim:'idle',size:100,gC:'#00e5ff',gP:0,speed:3, landingOffset: 15, posX: 10},
             boss:{src:'',anim:'idle',size:100,gC:'#ff0055',gP:0,speed:3, landingOffset: 15, posX: 10},
@@ -1326,7 +1241,7 @@
         
         init(){
             const style = document.createElement('style');
-            style.textContent = arenaStyles;
+            style.textContent = arenaStyles + roundResultStyles;
             document.getElementById('FX_ROOT').append(style);
             this.renderAnims('hero');
             this.renderAnims('boss');
@@ -1337,6 +1252,7 @@
             this.updatePreview();
         },
         setGameMode(mode){
+            this.arenaResultPreview = null;
             this.data.gameMode = mode === 'arena' ? 'arena' : 'classic';
             const isArena = this.data.gameMode === 'arena';
             document.getElementById('FX_ROOT').classList.toggle('arena-mode', isArena);
@@ -1375,9 +1291,15 @@
             }
             if (this.data.gameMode === 'arena' && tab === 'appearance') this.showArenaEditorScreen(false);
             if (this.data.gameMode === 'arena' && tab === 'quests') this.showArenaEditorScreen(true);
+            if (this.arenaResultPreview && tab !== 'appearance') this.setArenaResultPreview(null);
+        },
+        setArenaResultPreview(outcome){
+            this.arenaResultPreview = outcome;
+            if (outcome) this.showArenaEditorScreen(false);
+            this.updatePreview();
         },
         t(key, values){
-            return translate(this.gameLang, key, values);
+            return translate('ru', key, values);
         },
         getGameText(){
             return { ...defaultGameText(this.gameLang), ...this.gameTexts[this.gameLang] };
@@ -1407,14 +1329,34 @@
                 };
             }
             for (const key of ['title', 'win', 'lose', 'play']) {
-                const field = document.getElementById('i_game_' + key);
-                field.oninput = () => {
-                    this.gameTexts[this.gameLang] = { ...this.getGameText(), [key]: field.value };
-                    this.updatePreview();
+                const bindText = (input, preview) => {
+                    input.oninput = () => {
+                        this.gameTexts[this.gameLang] = { ...this.getGameText(), [key]: input.value };
+                        this.updateGameTextControls();
+                        if (preview) this.setArenaResultPreview(key);
+                        else this.updatePreview();
+                    };
                 };
+                bindText(document.getElementById('i_game_' + key), false);
+                const arenaInput = document.getElementById('i_arena_' + key);
+                if (arenaInput) bindText(arenaInput, true);
+            }
+            for (const key of ['win', 'lose']) {
+                const arenaColor = document.getElementById('c_arena_' + key);
+                const classicColor = document.getElementById('c_' + key + '_text');
+                const bindColor = (input, other, preview) => {
+                    input.oninput = () => {
+                        this.data.design[key + 'TextCol'] = input.value;
+                        other.value = input.value;
+                        if (preview) this.setArenaResultPreview(key);
+                        else this.updatePreview();
+                    };
+                };
+                bindColor(arenaColor, classicColor, true);
+                bindColor(classicColor, arenaColor, false);
             }
             this.updateAppearanceControls();
-            this.translateEditor();
+            this.updateGameTextControls();
         },
         updateAppearanceControls(){
             const appearance = this.data.arenaAppearance;
@@ -1426,28 +1368,16 @@
                 document.getElementById('arena_' + key + '_value').value = size + ' px';
             }
         },
-        translateEditor(){
-            const root = document.getElementById('FX_ROOT');
-            root.lang = this.gameLang;
-            for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = this.t(node.dataset.i18n);
-            for (const attr of ['aria-label', 'placeholder']) {
-                for (const node of root.querySelectorAll('[data-i18n-' + attr + ']')) {
-                    node.setAttribute(attr, this.t(node.getAttribute('data-i18n-' + attr)));
-                }
-            }
+        updateGameTextControls(){
             document.getElementById('editor_language').value = this.gameLang;
             for (const [key, value] of Object.entries(this.getGameText())) {
-                const field = document.getElementById('i_game_' + key);
-                if (field) field.value = value;
+                for (const prefix of ['i_game_', 'i_arena_']) {
+                    const field = document.getElementById(prefix + key);
+                    if (field && field.value !== value) field.value = value;
+                }
             }
-            if (this.currentQuestIndex >= 0) {
-                document.getElementById('editor-title').textContent = this.t('ЗАДАНИЕ #{n}', { n: this.currentQuestIndex + 1 });
-            }
-            if (this.musicFile) document.getElementById('music_name').textContent = this.t('Файл') + ': ' + this.musicFile.name;
-            const frame = document.getElementById('test_game_frame');
-            if (frame) {
-                frame.title = this.t('Проверка игры');
-                document.getElementById('test_game_layer').firstElementChild.textContent = this.t('ЗАКРЫТЬ ТЕСТ');
+            for (const key of ['win', 'lose']) {
+                document.getElementById('c_arena_' + key).value = this.data.design[key + 'TextCol'];
             }
         },
         bindImpactControls(){
@@ -1456,7 +1386,6 @@
                 const color = document.getElementById('hit_' + key + '_color');
                 for (const [value, name] of Object.entries(impactNames)) {
                     const option = new Option(this.t(name), value);
-                    option.dataset.i18n = name;
                     select.add(option);
                 }
                 select.onchange = () => { this.data.impacts[key].type = select.value; };
@@ -1473,6 +1402,7 @@
         previewImpact(correct){
             if (this.data.gameMode !== 'arena') return;
             this.showArenaEditorScreen(false);
+            if (this.arenaResultPreview) this.setArenaResultPreview(null);
             const attacker = document.getElementById(correct ? 'img_hero' : 'img_boss');
             const target = document.getElementById(correct ? 'img_boss' : 'img_hero');
             playBattleImpact(document.getElementById('stage_bg'), attacker, target, this.data.impacts[correct ? 'correct' : 'wrong']);
@@ -1480,17 +1410,9 @@
         setCharTab(t){document.querySelector('#sec_chars .sub-tab-link.active').classList.remove('active');document.querySelector(`[onclick="app.setCharTab('${t}')"]`).classList.add('active');document.getElementById('cfg_hero').style.display=t==='hero'?'block':'none';document.getElementById('cfg_boss').style.display=t==='boss'?'block':'none';},
         setQType(t){document.querySelector('#quest-editor-panel #b_choice').className=t==='choice'?'sub-tab-link active':'sub-tab-link';document.querySelector('#quest-editor-panel #b_input').className=t==='input'?'sub-tab-link active':'sub-tab-link';document.querySelector('#quest-editor-panel #area_choice').style.display=t==='choice'?'block':'none';document.querySelector('#quest-editor-panel #area_input').style.display=t==='input'?'block':'none';},
         setGameLang(language){
-            const previous = this.gameLang;
             this.gameLang = Object.hasOwn(interfaceLanguages, language) ? language : 'ru';
-            for (const [id, label] of [['i_h_name', 'Герой'], ['i_b_name', 'Босс']]) {
-                const input = document.getElementById(id);
-                if (input.value === translate(previous, label) || input.value === label) input.value = this.t(label);
-            }
-            this.translateEditor();
-            this.renderAnims('hero');
-            this.renderAnims('boss');
-            this.renderLocationList();
-            this.renderQuestList();
+            this.updateGameTextControls();
+            this.updatePreview();
         },
         renderAnims(target){const grid=document.getElementById('ag_'+target);grid.innerHTML='';this.anims.forEach(a=>{const b=document.createElement('div');b.className='fx-btn'+(this.data[target].anim===a.id?' active':'');b.innerText=this.t(a.name);b.onclick=()=>{this.data[target].anim=a.id;this.renderAnims(target);this.updatePreview();};grid.appendChild(b);});},
 
@@ -1702,8 +1624,6 @@
             bindD('r_title_op', 'titleBgOp', true);
             bindD('c_title_c1', 'titleCol1', false);
             bindD('c_title_c2', 'titleCol2', false);
-            bindD('c_win_text', 'winTextCol', false);
-            bindD('c_lose_text', 'loseTextCol', false);
             bindD('c_play_btn', 'playBtnCol', false);
             bindD('r_play_op', 'playBtnOp', true);
             bindD('r_play_glow', 'playBtnGlow', true);
@@ -1783,6 +1703,15 @@
             stage.style.backgroundColor = dsg.bgCol;
             stage.classList.toggle('arena-editor-demo', isArena);
             if (isArena) applyArenaPalette(stage, arena);
+            const outcome = isArena ? this.arenaResultPreview : null;
+            stage.classList.toggle('arena-result-active', Boolean(outcome));
+            document.getElementById('arena_result_preview').hidden = !outcome;
+            document.getElementById('img_hero').hidden = outcome === 'lose';
+            document.getElementById('img_boss').hidden = outcome === 'win';
+            if (outcome) {
+                renderRoundResult(document.getElementById('arena_result_heading'),
+                    this.getGameText()[outcome], dsg[outcome + 'TextCol']);
+            }
             stage.style.backgroundImage = isArena ? 'var(--arena-image)' : this.locations.length > 0 ? `linear-gradient(rgba(${bgRgb}, ${dsg.bgOp / 100}), rgba(${bgRgb}, ${dsg.bgOp / 100})), url(${this.locations[0].data})` : 'none';
             
             let styleTag = document.getElementById('dynamic-design-styles');
@@ -1851,8 +1780,8 @@
                 titleOverlay.style.display = 'none';
             }
 
-            document.getElementById('p_h_name').innerText = isArena ? hero[this.gameLang] : document.getElementById('i_h_name').value;
-            document.getElementById('p_b_name').innerText = isArena ? boss[this.gameLang] : document.getElementById('i_b_name').value;
+            document.getElementById('p_h_name').innerText = isArena ? hero[this.gameLang] : getClassicFighterName('i_h_name', 'Герой', this.gameLang);
+            document.getElementById('p_b_name').innerText = isArena ? boss[this.gameLang] : getClassicFighterName('i_b_name', 'Босс', this.gameLang);
             document.getElementById('p_timer').style.display = this.data.timerOn && !isArena ? 'block' : 'none';
             document.getElementById('p_timer').innerText=this.data.timerOn?(this.data.timer<10?'0'+this.data.timer:this.data.timer)+':00':'';
             
@@ -1879,7 +1808,7 @@
                         let btnsHTML=answers.map(a=>`<div class="q-dummy-btn" onclick="app.previewAnswer(this,${a.c})">${a.t}</div>`).join('');
                         btnsDiv.innerHTML=btnsHTML;
                     }else{
-                        btnsDiv.innerHTML=`<input id="preview_input_ans" type="text" class="fx-input" style="width:150px; text-align:center;" placeholder="${this.t('Ваш ответ…')}"><button class="q-dummy-btn" onclick="app.previewInputAnswer()">${this.t('Ответить')}</button>`;
+                        btnsDiv.innerHTML=`<input id="preview_input_ans" type="text" class="fx-input" style="width:150px; text-align:center;" placeholder="${translate(this.gameLang, 'Ваш ответ…')}"><button class="q-dummy-btn" onclick="app.previewInputAnswer()">${translate(this.gameLang, 'Ответить')}</button>`;
                     }
                 }
                 
@@ -1938,8 +1867,7 @@
                 plateBg: '#111820', plateOp: 94, btnCol: '#273542',
                 btnGlow: 0, panelCol: '#111820', panelOp: 96, hpBorder: '#8795a0',
                 hpGlow: 0, fontFam: font?.family, qFontSize: appearance.questionSize,
-                qTextCol: '#ffffff', aFontSize: appearance.answerSize, aTextCol: '#ffffff',
-                winTextCol: '#ffe5a8', loseTextCol: '#fcb1a3'
+                qTextCol: '#ffffff', aFontSize: appearance.answerSize, aTextCol: '#ffffff'
             };
             const d = arenaMode ? {
                 ...this.data,
@@ -1961,8 +1889,6 @@ ${applyArenaPalette.toString()}
 ${showArenaFighter.toString()}
 ${mountArenaSelection.toString()}
 ${startArenaBattle.toString()}
-${bindThemeSwitches.toString()}
-bindThemeSwitches();
 const arenaCatalog = ${scriptData(getArenaCatalog())};
 const arenaLanguage = ${scriptData(this.gameLang)};
 const beginArenaBattle = selection => startArenaBattle(arenaCatalog, arenaLanguage, selection, () => startGame(${!previewSelection}));
@@ -1971,7 +1897,10 @@ ${previewSelection ? `beginArenaBattle(${scriptData(previewSelection)});` :
 ` : '';
             const defaultText = defaultGameText(this.gameLang);
             const langPack = { ...defaultText, ...this.gameTexts[this.gameLang] };
-            const qData={hName:document.getElementById('i_h_name').value,bName:document.getElementById('i_b_name').value};
+            const qData = {
+                hName: getClassicFighterName('i_h_name', 'Герой', this.gameLang),
+                bName: getClassicFighterName('i_b_name', 'Босс', this.gameLang)
+            };
             
             const hex2rgb = h => { let c=h.substring(1).split(''); if(c.length===3)c=[c[0],c[0],c[1],c[1],c[2],c[2]]; c='0x'+c.join(''); return [(c>>16)&255,(c>>8)&255,c&255].join(','); };
             const bgRgb = hex2rgb(d.design.bgCol);
@@ -1986,13 +1915,14 @@ ${previewSelection ? `beginArenaBattle(${scriptData(previewSelection)});` :
             const hImgStyle=`${arenaMode ? '' : 'width:100%; height:auto;'} filter:${d.hero.gP>0?`drop-shadow(0 0 ${d.hero.gP}px ${d.hero.gC})`:''};${getAnimRule(d.hero)}`;
             const bImgStyle=`${arenaMode ? '' : 'width:100%; height:auto;'} filter:${d.boss.gP>0?`drop-shadow(0 0 ${d.boss.gP}px ${d.boss.gC})`:''};${getAnimRule(d.boss)}`;
 
-            const generatedOverlay = arenaMode ? getArenaOverlay(arenaLabels, appearance.theme) : d.titleScreenOn ? `<div class="overlay" id="start-overlay"><div class="big-title">${langPack.title.replace(/\|/g, '<br>')}</div><button class="play-btn" onclick="startGame()"> ${langPack.play}</button></div>` : '';
+            const generatedOverlay = arenaMode ? getArenaOverlay(arenaLabels) : d.titleScreenOn ? `<div class="overlay" id="start-overlay"><div class="big-title">${langPack.title.replace(/\|/g, '<br>')}</div><button class="play-btn" onclick="startGame()"> ${langPack.play}</button></div>` : '';
 
             const script=`<script>
 let timerVal=${d.timer*60},timerOn=${d.timerOn},audioCtx=null,currentQIndex=-1,locIndex=0,isAnswered=false,battleState=50,isGameOver=false,gameStarted=false;
 const quests=${scriptData(this.quests)},locations=${scriptData(locations.map(l=>l.data))},langPack=${scriptData(langPack)};
 const impactEffects=${scriptData(d.impacts)};
 ${playBattleImpact.toString()}
+${renderRoundResult.toString()}
 const step=50/((quests.length||1));
 function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();}
 function beep(type){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);if(type==='win'){o.frequency.value=600;o.type='sine';g.gain.setValueAtTime(0.1,audioCtx.currentTime);o.start();o.frequency.exponentialRampToValueAtTime(1200,audioCtx.currentTime+0.1);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.3);o.stop(audioCtx.currentTime+0.3);}else if(type==='fail'){o.frequency.value=150;o.type='sawtooth';g.gain.setValueAtTime(0.1,audioCtx.currentTime);o.start();g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.4);o.stop(audioCtx.currentTime+0.4);}else if(type==='hit'){o.frequency.setValueAtTime(400,audioCtx.currentTime);o.type='square';g.gain.setValueAtTime(0.1,audioCtx.currentTime);o.start();o.frequency.exponentialRampToValueAtTime(100,audioCtx.currentTime+0.2);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.2);o.stop(audioCtx.currentTime+0.3);}}
@@ -2024,9 +1954,9 @@ function checkChoice(b,isCor){if(!gameStarted)activateGame();if(isAnswered||isGa
 function checkInput(){if(!gameStarted)activateGame();if(isAnswered||isGameOver)return;if(!audioCtx)initAudio();isAnswered=true;const i=document.getElementById('inp-ans');i.disabled=true;document.querySelector('.inp-area .game-btn').disabled=true;if(i.value.trim().toLowerCase()===(quests[currentQIndex].correctInp||'').trim().toLowerCase()){handleCorrect(i);}else{handleWrong(i);const hint=document.createElement('div');hint.className='correct-answer-hint';hint.innerText=${scriptData(t('Верный ответ') + ': ')}+quests[currentQIndex].correctInp;i.closest('.inp-area').appendChild(hint);}}
 function handleCorrect(el){document.body.style.pointerEvents='none';animateAttack('hero','boss',impactEffects.correct,'+100');if(el.tagName==='BUTTON'){el.style.background='var(--green)';el.style.color='#000';}else{el.style.borderColor='var(--green)';}setTimeout(()=>{if(isGameOver)return;battleState=Math.min(100,battleState+step);updatePositionsAndProgress();document.body.style.pointerEvents='';if(battleState<100)loadNextQuestion();},1000);}
 function handleWrong(el){document.body.style.pointerEvents='none';animateAttack('boss','hero',impactEffects.wrong,'+100');if(el.tagName==='BUTTON'){el.style.background='var(--red)';el.style.color='#151716';}else{el.style.borderColor='var(--red)';}setTimeout(()=>{if(isGameOver)return;battleState=Math.max(0,battleState-step);updatePositionsAndProgress();document.body.style.pointerEvents='';if(battleState>0)loadNextQuestion();},1000);}
-function endGame(didWin){if(isGameOver)return;isGameOver=true;document.body.style.pointerEvents=${arenaMode ? "''" : "'none'"};if(document.getElementById('timer-wrap'))document.getElementById('timer-wrap').style.display='none';const p=document.getElementById('q-panel');p.innerHTML="";let msg,color,winnerImg,winnerId;if(didWin===true){msg=langPack.win;color='${d.design.winTextCol}';document.getElementById('boss-img').style.opacity='0';winnerImg=document.getElementById('hero-img');winnerId='hero-wrap';}else{msg=langPack.lose;color='${d.design.loseTextCol}';document.getElementById('hero-img').style.opacity='0';winnerImg=document.getElementById('boss-img');winnerId='boss-wrap';}
+function endGame(didWin){if(isGameOver)return;isGameOver=true;document.body.style.pointerEvents=${arenaMode ? "''" : "'none'"};if(document.getElementById('timer-wrap'))document.getElementById('timer-wrap').style.display='none';const p=document.getElementById('q-panel');let msg,color,winnerImg,winnerId;if(didWin===true){msg=langPack.win;color='${d.design.winTextCol}';document.getElementById('boss-img').style.opacity='0';winnerImg=document.getElementById('hero-img');winnerId='hero-wrap';}else{msg=langPack.lose;color='${d.design.loseTextCol}';document.getElementById('hero-img').style.opacity='0';winnerImg=document.getElementById('boss-img');winnerId='boss-wrap';}
 if(winnerImg){winnerImg.style.animation='fx-bounce 1s ease-in-out infinite';showScore(winnerId,'+1000','var(--green)');}
-p.innerHTML=\`<h2 style='font-size:40px;color:\${color};text-shadow:0 0 20px \${color}'>\${msg}</h2>\`;}
+renderRoundResult(p,msg,color);}
 function initGame(){if(${d.titleScreenOn}){}else{document.getElementById('game-root').style.opacity='1';loadNextQuestion();}}
 document.addEventListener('DOMContentLoaded',initGame);
 ${selectionScript}
@@ -2088,6 +2018,7 @@ body{margin:0;overflow:hidden;font-family:${d.design.fontFam};user-select:none;w
 .inp-row{display:flex;gap:10px;}
 input[type=text]{padding:15px;border-radius:6px;border:2px solid #fff;font-family:${d.design.fontFam};font-weight:700;background:#000;color:${d.design.aTextCol};font-size:${d.design.aFontSize}px;outline:none; transition: 0.3s;}
 .correct-answer-hint { color: var(--green); margin-top: 5px; font-size: 18px; font-weight: 700; text-align: center; text-shadow: 0 0 5px #000; font-family:${d.design.fontFam};}
+${roundResultStyles}
 ${arenaMode ? arenaStyles : ''}
 </style></head><body${arenaMode ? ' class="arena-game" data-panel-theme="'+appearance.theme+'"' : ''}>
 ${musicFile ? `<audio id="bg-music" src="${musicFile.data}" loop></audio>` : ''}
@@ -2095,7 +2026,6 @@ ${generatedOverlay}
 <div class="scene" id="game-root"${arenaMode ? ' inert' : ''}>
 <div class="hud">
     <div class="player-info ui-element" data-side="hero"><span class="char-name" id="hero-name">${arenaMode ? '' : qData.hName}</span><div class="hp-bar"><div id="bar-h" class="hp-fill" style="${arenaMode ? '' : 'background:'+d.design.hpHero+';'}width:50%;"></div></div></div>
-    ${arenaMode ? getThemeSwitch(arenaLabels, appearance.theme) : ''}
     <div class="timer-wrap" id="timer-wrap" style="display:${(d.timerOn || musicFile)?'flex':'none'}">
         ${d.timerOn ? `<div class="timer" id="timer-disp">${(d.timer<10?'0'+d.timer:d.timer)+':00'}</div>` : ''}
         ${musicFile?`<div class="media-controls"><button id="mute-btn" class="media-btn" aria-label="${t('Звук')}">🔊</button><button id="pause-btn" class="media-btn" aria-label="${t('Музыка')}">⏸️</button></div>`:''}
@@ -2215,6 +2145,10 @@ ${generatedOverlay}
             document.getElementById('quest-list-container').style.display='block';document.getElementById('quest-editor-panel').style.display='none';
             this._lastQuestHash='';this._lastTitle='';
             this.setGameLang(project.gameLang);
+            this.renderAnims('hero');
+            this.renderAnims('boss');
+            this.renderLocationList();
+            this.renderQuestList();
             this.updateAppearanceControls();
             this.updateImpactControls();
             this.setGameMode(this.data.gameMode);
@@ -2222,12 +2156,12 @@ ${generatedOverlay}
         formatBytes(bytes){
             const units = ['byte', 'kilobyte', 'megabyte'];
             const index = bytes >= 1024 ** 2 ? 2 : bytes >= 1024 ? 1 : 0;
-            return new Intl.NumberFormat(this.gameLang, {
+            return new Intl.NumberFormat('ru', {
                 style: 'unit', unit: units[index], maximumFractionDigits: 1
             }).format(bytes / 1024 ** index);
         },
         buildEmbedCode(html){
-            return `<iframe srcdoc="${html.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" width="100%" height="100%" frameborder="0" style="background:transparent;display:block"></iframe>`;
+            return `<iframe srcdoc="${html.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" width="100%" height="100%" frameborder="0" scrolling="no" style="width:100%;height:100%;border:0;background:transparent;display:block"></iframe>`;
         },
         copyGameCode(html){
             const area=document.getElementById('hidden_code');
