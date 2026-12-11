@@ -124,12 +124,27 @@
         .arena-editor-demo .battle-area { position:relative; inset:auto; min-height:0; padding:0; }
         .arena-editor-demo .char-box { height:84%; }
         .arena-editor-demo .char-img { object-position: center bottom; transition:filter .3s; }
-        #FX_ROOT .result-preview-active .quest-dock { justify-content:center; padding:20px; }
-        #FX_ROOT .result-preview-active :is(.q-preview-nav,.q-preview-text,.q-preview-btns) { display:none; }
+        #FX_ROOT .result-preview-active #question-preview-dock { visibility:hidden; }
         #FX_ROOT .result-preview-active .char-box { left:50% !important; right:auto !important; translate:-50% 0 !important; }
-        #arena_result_preview { max-width:100%; text-align:center; font-family:var(--arena-font); }
+        #FX_ROOT #arena_result_preview {
+            position:absolute; min-height:var(--result-dock-height,0); justify-content:center; padding:12px 20px;
+            max-width:100%; text-align:center; font-family:var(--arena-font) !important;
+        }
+        #FX_ROOT :is(#arena_result_preview,.arena-title-description)[hidden] { display:none !important; }
+        #preview_title_overlay { background:var(--title-bg); font-family:var(--title-font); }
+        #prev_title_text {
+            font-size:36px; line-height:1.5; margin-bottom:16px; text-align:center;
+            color:var(--title-ink); text-shadow:4px 4px var(--title-shadow);
+        }
+        #prev_title_description { max-width:80%; text-align:center; margin:0 0 18px; }
+        #prev_play_btn { background:var(--play-bg); border-color:var(--play-border); box-shadow:var(--play-shadow); font-family:inherit; }
         #arena_result_preview button { margin-top:10px; }
         #FX_ROOT .arena-editor-demo .hp-bar-preview { border-color: var(--slot-color) !important; }
+        #FX_ROOT .arena-editor-demo .timer-preview {
+            background:var(--arena-timer-background) !important; color:var(--arena-timer-text) !important;
+            border-color:var(--arena-mid) !important; text-shadow:0 0 8px var(--arena-boss-glow) !important;
+            box-shadow:0 0 12px var(--arena-boss-glow) !important; font-size:clamp(13px,3vw,23px);
+        }
         #FX_ROOT .arena-editor-demo .quest-dock {
             background:var(--arena-panel-bg) !important; border-image:var(--arena-panel-border) 1 !important;
             position:relative; flex-shrink:0; max-height:55%; overflow:auto;
@@ -149,6 +164,7 @@
         #FX_ROOT .arena-editor-demo #preview_input_ans.wrong { border-color:var(--red) !important; }
         #arena_editor_screen { position: absolute; inset: 0; z-index: 90; }
         #arena_editor_screen .arena-overlay { position: absolute; }
+        .shared-appearance-controls { display:grid; gap:15px; }
         .arena-choosing > :is(.preview-hud, .battle-area, .quest-dock) { visibility: hidden; }
         @media (max-width: 650px) {
             #FX_ROOT.arena-mode .view-editor { flex-direction: column-reverse; min-width: 0; }
@@ -264,26 +280,48 @@
                         <div id="location-list" style="display:flex; flex-direction:column; gap:5px; margin-top:10px;"></div>
                         <button class="fx-btn" style="width:100%; margin-top:10px;" onclick="document.getElementById('f_music').click()">ЗАГРУЗИТЬ МУЗЫКУ</button><input type="file" id="f_music" hidden accept="audio/*"><span id="music_name" style="font-size:10px; color:#888; text-align:center; display:block; margin-top:4px;"></span>
                     </div>
-                    <div class="control-group classic-only">
-                        <span class="control-label">Настройки Игры</span>
-                        <div class="param-row"><span>Показывать титульный экран</span><input type="checkbox" id="chk_title_screen" checked></div>
-                        <div class="param-row"><span>Таймер (мин)</span><input type="checkbox" id="chk_timer" checked></div>
-                        <input type="range" id="r_timer" min="1" max="30" value="5"><div style="text-align:right;font-size:10px;color:var(--cyan);"><span id="val_timer">5</span> <span>мин</span></div>
+                    <div class="control-group">
+                        <span class="control-label">Таймер</span>
+                        <label class="param-row" for="chk_timer">Включить таймер
+                            <input type="checkbox" id="chk_timer" checked>
+                        </label>
+                        <label class="control-label" for="r_timer">Время раунда</label>
+                        <input type="range" id="r_timer" min="1" max="30" value="5">
+                        <div style="text-align:right;font-size:10px;color:var(--cyan);"><output id="val_timer" for="r_timer">5</output> мин</div>
                     </div>
-                    
+                    <div id="classic-shared-appearance" class="shared-appearance-controls classic-only">
+                        <div id="game-title-controls" class="control-group">
+                            <span class="control-label">Титульный экран</span>
+                            <label class="param-row classic-only" for="chk_title_screen">Показывать титульный экран
+                                <input type="checkbox" id="chk_title_screen" checked>
+                            </label>
+                            <label class="control-label" for="i_game_title">Заголовок ( | = перенос)</label>
+                            <input type="text" class="fx-input" id="i_game_title">
+                            <label class="control-label" for="i_game_description">Описание</label>
+                            <textarea class="fx-textarea" id="i_game_description" rows="2"></textarea>
+                            <label class="control-label" for="i_game_play">Текст кнопки «Играть»</label>
+                            <input type="text" class="fx-input" id="i_game_play">
+                            <div class="param-row"><span>Фон титульного экрана</span><input type="color" id="c_title_bg" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                            <div class="param-row"><span>Непрозрачность фона (%)</span><input type="range" id="r_title_op" min="0" max="100" value="95" style="width:50%"></div>
+                            <div class="param-row"><span>Цвет названия (Осн./Тень)</span>
+                                <div style="display:flex;gap:5px;">
+                                    <input type="color" id="c_title_c1" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;">
+                                    <input type="color" id="c_title_c2" value="#8a2be2" style="border:none;width:20px;height:20px;background:none;padding:0;">
+                                </div>
+                            </div>
+                            <div class="param-row"><span>Цвет кнопки "Играть"</span><input type="color" id="c_play_btn" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                            <div class="param-row"><span>Непрозрачность кнопки «Играть»</span><input type="range" id="r_play_op" min="0" max="100" value="20" style="width:50%"></div>
+                            <div class="param-row"><span>Свечение кн. "Играть"</span><input type="range" id="r_play_glow" min="0" max="50" value="10" style="width:40%"><input type="color" id="c_play_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                            <button type="button" class="fx-btn arena-only" onclick="app.previewArenaTitle()">Предпросмотр титульного листа</button>
+                        </div>
+                        <div id="game-background-controls" class="control-group">
+                            <span class="control-label">Фон боя</span>
+                            <div class="param-row"><span>Цвет фона</span><input type="color" id="c_bg_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
+                            <div class="param-row"><span>Непрозрачность тонировки (%)</span><input type="range" id="r_bg_op" min="0" max="100" value="0" style="width:60%"></div>
+                        </div>
+                    </div>
                     <div class="control-group classic-only">
                         <span class="control-label">Дизайн и Интерфейс</span>
-                        <div class="param-row"><span>Цвет фона</span><input type="color" id="c_bg_col" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span>Прозрачность фона (%)</span><input type="range" id="r_bg_op" min="0" max="100" value="0" style="width:60%"></div>
-                        
-                        <div class="param-row"><span>Фон титульного экрана</span><input type="color" id="c_title_bg" value="#12101e" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span>Прозрачность титульного (%)</span><input type="range" id="r_title_op" min="0" max="100" value="95" style="width:50%"></div>
-                        <div class="param-row"><span>Цвет названия (Осн./Тень)</span>
-                            <div style="display:flex;gap:5px;">
-                                <input type="color" id="c_title_c1" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;">
-                                <input type="color" id="c_title_c2" value="#8a2be2" style="border:none;width:20px;height:20px;background:none;padding:0;">
-                            </div>
-                        </div>
                         <div class="param-row"><span>Цвет текста победы</span><input type="color" id="c_win_text" value="#00ff88" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
                         <div class="result-size-row">
                             <label for="classic_win_size"><span class="control-label">Размер надписи победы</span>
@@ -300,10 +338,6 @@
                             <output for="classic_lose_size" id="classic_lose_size_value">40 px</output>
                             <button type="button" class="fx-btn" onclick="app.setResultPreview('lose')">Предпросмотр поражения</button>
                         </div>
-                        <div class="param-row"><span>Цвет кнопки "Играть"</span><input type="color" id="c_play_btn" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-                        <div class="param-row"><span>Прозрачность кн. "Играть"</span><input type="range" id="r_play_op" min="0" max="100" value="20" style="width:50%"></div>
-                        <div class="param-row"><span>Свечение кн. "Играть"</span><input type="range" id="r_play_glow" min="0" max="50" value="10" style="width:40%"><input type="color" id="c_play_glow" value="#00e5ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
-
                         <div class="param-row"><span>Разделительная линия</span><input type="color" id="c_sep_line" value="#00d2ff" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
                         <div class="param-row"><span>Фон таймера</span><input type="color" id="c_timer_bg" value="#231f34" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
                         <div class="param-row"><span>Текст таймера</span><input type="color" id="c_timer_txt" value="#ffd700" style="border:none;width:20px;height:20px;background:none;padding:0;"></div>
@@ -336,15 +370,11 @@
                     </div>
 
                     <div class="control-group classic-only">
-                        <span class="control-label">Тексты игры</span>
-                        <label class="control-label" for="i_game_title">Заголовок ( | = перенос)</label>
-                        <input type="text" class="fx-input" id="i_game_title">
+                        <span class="control-label">Тексты результатов</span>
                         <label class="control-label" for="i_game_win">Победа</label>
                         <input type="text" class="fx-input" id="i_game_win">
                         <label class="control-label" for="i_game_lose">Поражение</label>
                         <input type="text" class="fx-input" id="i_game_lose">
-                        <label class="control-label" for="i_game_play">Кнопка старта</label>
-                        <input type="text" class="fx-input" id="i_game_play">
                     </div>
                     <div id="quest-list-container"><div class="control-group"><span class="control-label">Список заданий</span><div id="quest-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;"></div><button class="fx-btn" style="width:100%" onclick="app.addQuest()">+ ДОБАВИТЬ ЗАДАНИЕ</button></div></div>
                     <div id="quest-editor-panel"><div class="control-group"><span class="control-label" id="editor-title">РЕДАКТОР</span><div class="sub-tabs"><button class="sub-tab-link active" onclick="app.setQType('choice')" id="b_choice">ВЫБОР</button><button class="sub-tab-link" onclick="app.setQType('input')" id="b_input">ВВОД</button></div><span class="control-label">Текст вопроса</span><textarea class="fx-textarea" id="i_q_text" rows="2"></textarea><div id="area_choice"><span class="control-label" style="color:var(--green)">Верный ответ</span><input type="text" class="fx-input" id="i_c_ans"><span class="control-label" style="color:var(--primary)">Неверные ответы</span><input type="text" class="fx-input" id="i_w1"><input type="text" class="fx-input" id="i_w2"></div><div id="area_input" style="display:none"><span class="control-label" style="color:var(--green)">Правильный текст</span><input type="text" class="fx-input" id="i_in_ans"></div><button class="fx-btn" style="width:100%;margin-top:10px;background:var(--green);color:#000;border-color:var(--green)" onclick="app.saveQuest()">СОХРАНИТЬ</button></div></div>
@@ -368,6 +398,7 @@
                     </div>
                 </div>
                 <div class="section-content arena-only" id="sec_appearance">
+                    <div id="arena-shared-appearance" class="shared-appearance-controls"></div>
                     <div class="control-group arena-appearance">
                         <label>
                             <span class="control-label">Шрифт</span>
@@ -440,7 +471,8 @@
         </div>
         <div class="stage" id="stage_bg">
             <div id="preview_title_overlay" style="position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:0.3s;pointer-events:none;">
-                <div id="prev_title_text" style="font-size:36px;color:#00e5ff;text-align:center;margin-bottom:30px;text-shadow:4px 4px 0 var(--primary);line-height:1.5;"></div>
+                <div id="prev_title_text"></div>
+                <p id="prev_title_description" class="arena-title-description" hidden></p>
                 <button id="prev_play_btn" onclick="app.testGame()" style="padding:15px 40px;border:2px solid;border-radius:50px;font-size:20px;font-weight:900;color:#fff; cursor:pointer; pointer-events:auto;">ИГРАТЬ</button>
             </div>
             
@@ -454,17 +486,17 @@
                 <div class="char-box" id="prev_hero_box"><img src="" class="char-img" id="img_hero"></div>
                 <div class="char-box" id="prev_boss_box"><img src="" class="char-img" id="img_boss"></div>
             </div>
-            <div class="quest-dock">
+            <div class="quest-dock" id="question-preview-dock">
                  <div class="q-preview-nav" style="position: absolute; top: 10px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px;">
                     <button id="prev_q_btn" aria-label="Предыдущее задание" class="fx-btn" onclick="app.prevPreviewQuest()">◀</button>
                     <button id="next_q_btn" aria-label="Следующее задание" class="fx-btn" onclick="app.nextPreviewQuest()">▶</button>
                 </div>
                 <div class="q-preview-text" id="prev_q_text"></div>
                 <div class="q-preview-btns" id="prev_q_btns"></div>
-                <div id="arena_result_preview" hidden>
-                    <div id="arena_result_heading"></div>
-                    <button type="button" class="fx-btn" onclick="app.setResultPreview(null)">К вопросу</button>
-                </div>
+            </div>
+            <div class="quest-dock" id="arena_result_preview" hidden>
+                <div id="arena_result_heading"></div>
+                <button type="button" class="fx-btn" onclick="app.setResultPreview(null)">К вопросу</button>
             </div>
             <div class="arena-only" id="arena_editor_screen" hidden></div>
         </div>
@@ -627,9 +659,10 @@
             return template.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
         }
 
-        function defaultGameText(language) {
+        function defaultGameText(language, arenaMode = false) {
             return {
-                title: translate(language, 'БИТВА|С БОССОМ'),
+                title: translate(language, arenaMode ? 'Выбери бойцов' : 'БИТВА|С БОССОМ'),
+                description: '',
                 win: translate(language, 'ТЫ ПОБЕДИЛ!'),
                 lose: translate(language, 'ТЫ ПРОИГРАЛ!'),
                 play: translate(language, 'ИГРАТЬ')
@@ -680,6 +713,43 @@
         }
         function normalizeSize(value, min, max, fallback) {
             return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
+        }
+        function getRoundTimer(data) {
+            const arenaMode = data.gameMode === 'arena';
+            return {
+                enabled: arenaMode ? data.arenaTimerOn === true : Boolean(data.timerOn),
+                minutes: normalizeSize(Number(arenaMode ? data.arenaTimer : data.timer), 1, 30, 5)
+            };
+        }
+        function formatRoundTime(minutes) {
+            return String(minutes).padStart(2, '0') + ':00';
+        }
+        function escapeHTML(value) {
+            const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(value).replace(/[&<>"']/g, char => entities[char]);
+        }
+        function formatTitle(text) {
+            return escapeHTML(text).replace(/\|/g, '<br>');
+        }
+        function colorWithOpacity(color, opacity) {
+            const hex = color.slice(1);
+            const value = hex.length === 3 ? hex.split('').map(char => char + char).join('') : hex;
+            const rgb = value.match(/.{2}/g).map(channel => parseInt(channel, 16)).join(',');
+            return 'rgba(' + rgb + ',' + opacity / 100 + ')';
+        }
+        function titleStyle(design, font) {
+            return {
+                '--title-font': font,
+                '--title-bg': colorWithOpacity(design.titleBgCol, design.titleBgOp),
+                '--title-ink': design.titleCol1,
+                '--title-shadow': design.titleCol2,
+                '--play-bg': colorWithOpacity(design.playBtnCol, design.playBtnOp),
+                '--play-border': design.playBtnCol,
+                '--play-shadow': design.playBtnGlow > 0 ? '0 0 ' + design.playBtnGlow + 'px ' + design.playBtnGlowCol : 'none'
+            };
+        }
+        function inlineStyle(properties) {
+            return escapeHTML(Object.entries(properties).map(([name,value]) => name + ':' + value).join(';'));
         }
         function normalizeArenaAppearance(input = {}) {
             return {
@@ -917,6 +987,9 @@
                 --arena-tint:25%;
                 --arena-button-tint:36%;
                 --arena-mid:color-mix(in srgb,var(--hero-color),var(--boss-color));
+                --arena-timer-background:linear-gradient(130deg,color-mix(in srgb,var(--hero-color) 25%,#10141c),color-mix(in srgb,var(--boss-color) 26%,#10141c));
+                --arena-timer-text:color-mix(in srgb,var(--boss-color) 45%,white);
+                --arena-boss-glow:color-mix(in srgb,var(--boss-color) 34%,transparent);
                 --arena-panel-bg:linear-gradient(100deg,
                     color-mix(in srgb,var(--hero-color) var(--arena-tint),var(--arena-base)),
                     var(--arena-base) 53%,
@@ -948,7 +1021,8 @@
             body.arena-game {
                 height: 100dvh;
                 background-color: #111820;
-                background-image: linear-gradient(180deg,#07101938 0%,transparent 50%,#06090fb0 100%), var(--arena-image);
+                background-image:linear-gradient(var(--battle-tint),var(--battle-tint)),
+                    linear-gradient(180deg,#07101938 0%,transparent 50%,#06090fb0 100%),var(--arena-image);
                 background-size: cover;
                 background-position: center;
             }
@@ -966,6 +1040,20 @@
             .arena-shell { width:100%; padding:20px clamp(12px,2.4cqw,40px) 24px; }
             .arena-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
             .arena-heading h1 { font-size:clamp(23px,3.8vw,39px); line-height:1; margin:0; font-weight:900; letter-spacing:-.05em; }
+            .arena-overlay.arena-title-page {
+                background:linear-gradient(var(--title-bg),var(--title-bg)),var(--arena-image) center/cover,#10141c;
+            }
+            .arena-title-page .arena-heading { display:block; min-width:0; }
+            .arena-title-page .arena-heading h1 {
+                display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+                overflow:hidden; overflow-wrap:anywhere; color:var(--title-ink);
+                font-family:var(--title-font); text-shadow:2px 2px var(--title-shadow);
+            }
+            .arena-title-description {
+                color:#fff; font:600 clamp(10px,2.4cqh,15px)/1.2 Arial,sans-serif;
+                display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+                overflow:hidden; overflow-wrap:anywhere; margin:4px 0 0; text-shadow:0 1px 3px #000;
+            }
             .arena-roster-heading, .arena-list-heading { margin:15px 0 7px; color:#e4dae0; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
             .arena-venue {
                 display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px;
@@ -1046,6 +1134,10 @@
                 font-size:16px; font-weight:900; box-shadow:0 4px 14px #0005;
             }
             .arena-start:hover { filter:brightness(1.12); }
+            .arena-title-page .arena-start {
+                background:var(--play-bg); border-color:var(--play-border); box-shadow:var(--play-shadow);
+                color:#fff; font-family:var(--title-font); text-shadow:0 1px 2px #070914;
+            }
             .novboss-game .arena-overlay { container-type:size; overflow:hidden; }
             .novboss-game .arena-shell {
                 height:100%; min-height:0;
@@ -1074,6 +1166,11 @@
             .novboss-game .arena-start { font-size:clamp(11px,3cqh,16px); padding:clamp(3px,1.4cqh,9px) clamp(10px,2.8cqw,22px); }
             .arena-game .scene { max-width:none; max-height:none; aspect-ratio:auto; }
             .arena-game .hud { padding:clamp(10px,2vw,24px); align-items:center; }
+            .arena-game .timer {
+                background:var(--arena-timer-background); color:var(--arena-timer-text); border-color:var(--arena-mid);
+                text-shadow:0 0 8px var(--arena-boss-glow); box-shadow:0 0 12px var(--arena-boss-glow);
+                width:clamp(48px,8vw,72px); height:clamp(48px,8vw,72px); font-size:clamp(13px,2.8vw,23px);
+            }
             .arena-game .player-info {
                 display:grid; min-width:0; max-width:42%; gap:6px; border-radius:10px;
                 border:1px solid var(--slot-color);
@@ -1096,6 +1193,7 @@
                 background:var(--arena-panel-bg); border-image:var(--arena-panel-border) 1; scrollbar-width:none;
             }
             .arena-game .ui-panel::-webkit-scrollbar { display:none; }
+            .arena-game .round-result { position:absolute; min-height:var(--round-panel-height,0); justify-content:center; }
             .arena-game .q-text { color:var(--arena-ink); overflow-wrap:anywhere; }
             .arena-game :is(.game-btn,input[type=text]) {
                 min-width:0; max-width:100%; overflow-wrap:anywhere; padding:10px clamp(12px,3vw,30px);
@@ -1136,10 +1234,15 @@
             };
         }
 
-        function getArenaOverlay(labels, secondary = false) {
-            return `<section class="arena-overlay" id="arena-select-overlay" aria-labelledby="arena-title"${secondary ? ' hidden' : ''}>
+        function getArenaOverlay(labels, secondary = false, page = null) {
+            const title = page ? formatTitle(page.text.title) : labels.title;
+            const description = page?.text.description ?? '';
+            return `<section class="arena-overlay${page ? ' arena-title-page' : ''}" id="arena-select-overlay" aria-labelledby="arena-title"${page ? ` style="${inlineStyle(page.style)}"` : ''}${secondary ? ' hidden' : ''}>
                 <div class="arena-shell">
-                    <header class="arena-heading"><h1 id="arena-title">${labels.title}</h1></header>
+                    <header class="arena-heading">
+                        <h1 id="arena-title">${title}</h1>
+                        ${page ? `<p class="arena-title-description"${description ? '' : ' hidden'}>${escapeHTML(description)}</p>` : ''}
+                    </header>
                     <div class="arena-venue" id="arena-preview">
                         ${['hero', 'boss'].map(side => `<button type="button" class="arena-slot" data-side="${side}" aria-pressed="false">
                             <img alt="">
@@ -1157,7 +1260,7 @@
                     <div class="arena-venues" id="arena-list" role="group" aria-labelledby="arena-list-label"></div>
                     <footer class="arena-footer">
                         ${secondary ? `<button type="button" class="arena-back" id="arena-back">${labels.back}</button>` : ''}
-                        <button type="button" class="arena-start" id="arena-start">${labels.start} →</button>
+                        <button type="button" class="arena-start" id="arena-start">${page ? escapeHTML(page.text.play) : labels.start + ' →'}</button>
                     </footer>
                 </div>
             </section>`;
@@ -1298,6 +1401,8 @@
             impacts:structuredClone(defaultImpacts),
             timer:5,
             timerOn:true,
+            arenaTimer:5,
+            arenaTimerOn:false,
             titleScreenOn:true,
             design: { bgCol: '#12101e', bgOp: 0, sepLine: '#00d2ff', timerBg: '#231f34', timerTxt: '#ffd700', plateBg: '#231f34', plateOp: 80, btnCol: '#333333', btnGlow: 0, btnGlowCol: '#00e5ff', panelCol: '#12101e', panelOp: 95, hpHero: '#00ff88', hpBoss: '#ff3b30', hpBorder: '#111111', hpGlow: 0, hpGlowCol: '#8a2be2', fontFam: "'Montserrat', sans-serif", qFontSize: 24, qTextCol: '#ffffff', aFontSize: 18, aTextCol: '#ffffff', titleBgCol: '#12101e', titleBgOp: 95, titleCol1: '#00e5ff', titleCol2: '#8a2be2', winTextCol: '#00ff88', loseTextCol: '#ff3b30', winFontSize: 40, loseFontSize: 40, playBtnCol: '#00d2ff', playBtnOp: 20, playBtnGlow: 10, playBtnGlowCol: '#00e5ff' }
         },
@@ -1326,6 +1431,10 @@
                 button.classList.toggle('active', active);
                 button.setAttribute('aria-pressed', active);
             }
+            const sharedSettings = document.getElementById(isArena ? 'arena-shared-appearance' : 'classic-shared-appearance');
+            sharedSettings.append(document.getElementById('game-title-controls'), document.getElementById('game-background-controls'));
+            this.updateGameTextControls();
+            this.updateTimerControls();
             this.setMainTab(isArena ? 'quests' : 'chars');
             this.showArenaEditorScreen(isArena);
             this.updatePreview();
@@ -1337,7 +1446,8 @@
         mountArenaEditorScreen(){
             const screen = document.getElementById('arena_editor_screen');
             const labels = getArenaLabels(this.gameLang);
-            screen.innerHTML = getArenaOverlay(labels);
+            const style = titleStyle(this.data.design, getGameFont(this.data.arenaAppearance.font).family);
+            screen.innerHTML = getArenaOverlay(labels, false, { text: this.getGameText(), style });
             this.editorArenaLanguage = this.gameLang;
             mountArenaSelection(screen.querySelector('.arena-overlay'), getArenaCatalog(), this.gameLang, labels, {
                 initial: this.arenaSelection,
@@ -1357,6 +1467,11 @@
             if (this.data.gameMode === 'arena' && tab === 'quests') this.showArenaEditorScreen(true);
             if (this.resultPreview && (tab === 'chars' || tab === 'impacts')) this.setResultPreview(null);
         },
+        previewArenaTitle(){
+            this.resultPreview = null;
+            this.showArenaEditorScreen(true);
+            this.updatePreview();
+        },
         setResultPreview(outcome){
             this.resultPreview = outcome;
             if (outcome) this.showArenaEditorScreen(false);
@@ -1366,7 +1481,7 @@
             return translate('ru', key, values);
         },
         getGameText(){
-            return { ...defaultGameText(this.gameLang), ...this.gameTexts[this.gameLang] };
+            return { ...defaultGameText(this.gameLang, this.data.gameMode === 'arena'), ...this.gameTexts[this.gameLang] };
         },
         bindInterfaceControls(){
             const language = document.getElementById('editor_language');
@@ -1399,12 +1514,13 @@
                     this.updatePreview();
                 };
             }
-            for (const key of ['title', 'win', 'lose', 'play']) {
+            for (const key of ['title', 'description', 'win', 'lose', 'play']) {
                 const bindText = (input, preview) => {
                     input.oninput = () => {
                         this.gameTexts[this.gameLang] = { ...this.getGameText(), [key]: input.value };
                         this.updateGameTextControls();
                         if (preview) this.setResultPreview(key);
+                        else if (this.data.gameMode === 'arena') this.previewArenaTitle();
                         else this.updatePreview();
                     };
                 };
@@ -1436,6 +1552,13 @@
             }
             this.updateAppearanceControls();
             this.updateGameTextControls();
+            this.updateTimerControls();
+        },
+        updateTimerControls(){
+            const timer = getRoundTimer(this.data);
+            document.getElementById('chk_timer').checked = timer.enabled;
+            document.getElementById('r_timer').value = timer.minutes;
+            document.getElementById('val_timer').value = timer.minutes;
         },
         updateAppearanceControls(){
             const appearance = this.data.arenaAppearance;
@@ -1680,10 +1803,23 @@
 
             document.getElementById('c_h_glow').oninput=e=>{this.data.hero.gC=e.target.value;this.updatePreview();};
             document.getElementById('c_b_glow').oninput=e=>{this.data.boss.gC=e.target.value;this.updatePreview();};
-            document.getElementById('chk_timer').onchange=e=>{this.data.timerOn=e.target.checked;this.updatePreview();};
-            document.getElementById('r_timer').oninput=e=>{this.data.timer=e.target.value;document.getElementById('val_timer').innerText=e.target.value;this.updatePreview();};
+            document.getElementById('chk_timer').onchange = e => {
+                const key = this.data.gameMode === 'arena' ? 'arenaTimerOn' : 'timerOn';
+                this.data[key] = e.target.checked;
+                this.updatePreview();
+            };
+            document.getElementById('r_timer').oninput = e => {
+                const key = this.data.gameMode === 'arena' ? 'arenaTimer' : 'timer';
+                this.data[key] = Number(e.target.value);
+                this.updateTimerControls();
+                this.updatePreview();
+            };
 
-            const bindD = (id, key, isNum) => document.getElementById(id).oninput = e => { this.data.design[key] = isNum ? Number(e.target.value) : e.target.value; this.updatePreview(); };
+            const bindD = (id, key, isNum) => document.getElementById(id).oninput = e => {
+                this.data.design[key] = isNum ? Number(e.target.value) : e.target.value;
+                if (this.data.gameMode === 'arena' && /^(title|play)/.test(key)) this.previewArenaTitle();
+                else this.updatePreview();
+            };
             bindD('c_bg_col', 'bgCol', false);
             bindD('r_bg_op', 'bgOp', true);
             bindD('c_sep_line', 'sepLine', false);
@@ -1781,8 +1917,6 @@
             const panelRgb = hex2rgb(dsg.panelCol);
             const plateRgb = hex2rgb(dsg.plateBg);
             const timerBgRgb = hex2rgb(dsg.timerBg);
-            const titleBgRgb = hex2rgb(dsg.titleBgCol);
-            const playBtnRgb = hex2rgb(dsg.playBtnCol);
 
             const stage = document.getElementById('stage_bg');
             stage.style.backgroundColor = dsg.bgCol;
@@ -1790,14 +1924,21 @@
             if (isArena) applyArenaPalette(stage, arena);
             const outcome = this.resultPreview;
             stage.classList.toggle('result-preview-active', Boolean(outcome));
-            document.getElementById('arena_result_preview').hidden = !outcome;
+            const resultDock = document.getElementById('arena_result_preview');
+            resultDock.hidden = !outcome;
+            if (outcome) {
+                resultDock.style.setProperty('--result-dock-height',
+                    document.getElementById('question-preview-dock').getBoundingClientRect().height + 'px');
+            }
             document.getElementById('img_hero').hidden = outcome === 'lose';
             document.getElementById('img_boss').hidden = outcome === 'win';
             if (outcome) {
                 renderRoundResult(document.getElementById('arena_result_heading'),
                     this.getGameText()[outcome], dsg[outcome + 'TextCol'], dsg[outcome + 'FontSize']);
             }
-            stage.style.backgroundImage = isArena ? 'var(--arena-image)' : this.locations.length > 0 ? `linear-gradient(rgba(${bgRgb}, ${dsg.bgOp / 100}), rgba(${bgRgb}, ${dsg.bgOp / 100})), url(${this.locations[0].data})` : 'none';
+            const battleTint = `rgba(${bgRgb}, ${dsg.bgOp / 100})`;
+            const background = isArena ? 'var(--arena-image)' : this.locations.length > 0 ? `url(${this.locations[0].data})` : '';
+            stage.style.backgroundImage = background ? `linear-gradient(${battleTint}, ${battleTint}), ${background}` : 'none';
             
             let styleTag = document.getElementById('dynamic-design-styles');
             if (!styleTag) {
@@ -1838,39 +1979,27 @@
                 stage.style.setProperty('--arena-answer-size', appearance.answerSize + 'px');
             }
 
+            const page = this.getGameText();
+            const style = titleStyle(dsg, font.family);
             const titleOverlay = document.getElementById('preview_title_overlay');
-            if (this.data.titleScreenOn && !isArena && !outcome) {
+            if (isArena) {
+                const overlay = document.querySelector('#arena_editor_screen .arena-overlay');
+                for (const [name, value] of Object.entries(style)) overlay.style.setProperty(name, value);
+                this.updateTitlePreviewText(overlay, '#arena-title', '.arena-title-description', '#arena-start', page);
+            } else if (this.data.titleScreenOn && !outcome) {
+                for (const [name, value] of Object.entries(style)) titleOverlay.style.setProperty(name, value);
                 titleOverlay.style.display = 'flex';
-                titleOverlay.style.background = `rgba(${titleBgRgb}, ${dsg.titleBgOp / 100})`;
-                
-                const { title: langTitle, play: langPlay } = this.getGameText();
-                const pTitle = document.getElementById('prev_title_text');
-                
-                // Перерисовываем текст заголовка, только если он изменился
-                if (this._lastTitle !== langTitle) {
-                    pTitle.innerHTML = langTitle.replace(/\|/g, '<br>');
-                    this._lastTitle = langTitle;
-                    this._needMathJax = true;
-                }
-
-                pTitle.style.fontFamily = dsg.fontFam;
-                pTitle.style.color = dsg.titleCol1;
-                pTitle.style.textShadow = `4px 4px 0 ${dsg.titleCol2}`;
-
-                const pPlay = document.getElementById('prev_play_btn');
-                pPlay.innerText = langPlay;
-                pPlay.style.fontFamily = dsg.fontFam;
-                pPlay.style.background = `rgba(${playBtnRgb}, ${dsg.playBtnOp / 100})`;
-                pPlay.style.borderColor = dsg.playBtnCol;
-                pPlay.style.boxShadow = dsg.playBtnGlow > 0 ? `0 0 ${dsg.playBtnGlow}px ${dsg.playBtnGlowCol}` : 'none';
-            } else {
-                titleOverlay.style.display = 'none';
+                this.updateTitlePreviewText(titleOverlay, '#prev_title_text', '#prev_title_description', '#prev_play_btn', page);
             }
+            if (isArena || !this.data.titleScreenOn || outcome) titleOverlay.style.display = 'none';
 
             document.getElementById('p_h_name').innerText = isArena ? hero[this.gameLang] : getClassicFighterName('i_h_name', 'Герой', this.gameLang);
             document.getElementById('p_b_name').innerText = isArena ? boss[this.gameLang] : getClassicFighterName('i_b_name', 'Босс', this.gameLang);
-            document.getElementById('p_timer').style.display = this.data.timerOn && !isArena ? 'block' : 'none';
-            document.getElementById('p_timer').innerText=this.data.timerOn?(this.data.timer<10?'0'+this.data.timer:this.data.timer)+':00':'';
+            const timer = getRoundTimer(this.data);
+            const timerPreview = document.getElementById('p_timer');
+            timerPreview.style.display = timer.enabled ? 'block' : 'none';
+            timerPreview.style.visibility = outcome ? 'hidden' : '';
+            timerPreview.textContent = timer.enabled ? formatRoundTime(timer.minutes) : '';
             
             const currentQ = this.quests[this.previewQuestIndex] || {text:this.t('Настройте задания…')};
             const questHash = JSON.stringify(currentQ) + this.previewQuestIndex + this.quests.length + this.gameLang;
@@ -1907,7 +2036,9 @@
             if (this._needMathJax) {
                 setTimeout(() => {
                     if (window.MathJax) {
-                        MathJax.typesetPromise?.([document.getElementById('prev_q_text'), document.getElementById('prev_q_btns'), document.getElementById('prev_title_text')]);
+                        const previewText = ['#prev_q_text', '#prev_q_btns', '#prev_title_text', '#prev_title_description',
+                            '#arena_editor_screen #arena-title', '#arena_editor_screen .arena-title-description'];
+                        MathJax.typesetPromise?.(previewText.map(selector => document.querySelector(selector)).filter(Boolean));
                     }
                     this._needMathJax = false;
                 }, 50);
@@ -1929,6 +2060,22 @@
             apply('img_hero',h);
             apply('img_boss',b);
         },
+        updateTitlePreviewText(overlay, heading, description, button, page){
+            const title = overlay.querySelector(heading);
+            if (title.dataset.title !== page.title) {
+                title.innerHTML = formatTitle(page.title);
+                title.dataset.title = page.title;
+                this._needMathJax = true;
+            }
+            const details = overlay.querySelector(description);
+            if (details.dataset.description !== page.description) {
+                details.textContent = page.description;
+                details.dataset.description = page.description;
+                details.hidden = !page.description;
+                this._needMathJax = true;
+            }
+            overlay.querySelector(button).textContent = page.play;
+        },
         previewAnswer(btn,isCorrect){this.previewImpact(isCorrect);btn.classList.add(isCorrect?'correct':'wrong');setTimeout(()=>btn.classList.remove('correct','wrong'),500);},
         previewInputAnswer(isAuto=false){const input=document.getElementById('preview_input_ans');const q=this.quests[this.previewQuestIndex];if(!input||!q)return;const isCorrect=input.value.trim().toLowerCase()===q.correctInp.trim().toLowerCase();if(isAuto&&!isCorrect)return;this.previewImpact(isCorrect);input.classList.add(isCorrect?'correct':'wrong');setTimeout(()=>input.classList.remove('correct','wrong'),800);},
         getGameHTML(previewSelection = null){
@@ -1947,14 +2094,15 @@
             const d = arenaMode ? {
                 ...this.data,
                 titleScreenOn: true,
-                timerOn: false,
+                timerOn: getRoundTimer(this.data).enabled,
+                timer: getRoundTimer(this.data).minutes,
                 design: { ...this.data.design, ...arenaDesign }
             } : { ...this.data, design: { ...this.data.design, fontFam: font.family } };
             const locations = arenaMode ? [] : this.locations;
             const musicFile = arenaMode ? null : this.musicFile;
             const arenaLabels = getArenaLabels(this.gameLang);
-            const langPack = { ...defaultGameText(this.gameLang), ...this.gameTexts[this.gameLang] };
-            const hasMath = [langPack.title, langPack.win, langPack.lose, ...this.quests.flatMap(q =>
+            const langPack = { ...defaultGameText(this.gameLang, arenaMode), ...this.gameTexts[this.gameLang] };
+            const hasMath = [langPack.title, langPack.description, langPack.win, langPack.lose, ...this.quests.flatMap(q =>
                 [q.text, ...(q.type === 'choice' ? [q.correct, ...(q.wrongs || [])] : [])])
             ].some(text => /\$|\\(?:\[|begin)/.test(text || ''));
             const resultOptions = Object.fromEntries(['win','lose'].map(key => [key, {
@@ -1999,8 +2147,7 @@ ${previewSelection ? `beginArenaBattle(${scriptData(previewSelection)}, false);`
             const panelRgb = hex2rgb(d.design.panelCol);
             const plateRgb = hex2rgb(d.design.plateBg);
             const timerBgRgb = hex2rgb(d.design.timerBg);
-            const titleBgRgb = hex2rgb(d.design.titleBgCol);
-            const playBtnRgb = hex2rgb(d.design.playBtnCol);
+            const pageStyle = titleStyle(d.design, font.family);
 
             const imageStyle = actor => {
                 const { animation, transformOrigin, filter } = fighterAppearance(actor);
@@ -2011,12 +2158,14 @@ ${previewSelection ? `beginArenaBattle(${scriptData(previewSelection)}, false);`
                 const { width, height, top, translate } = fighterLayout(actor, arenaMode);
                 return edge + ':' + actor.posX + '%;width:' + width + ';height:' + height + ';top:' + top + ';translate:' + translate + ';';
             };
-            const classicOverlay = arenaMode ? '' : `<div class="overlay" id="start-overlay"${d.titleScreenOn ? '' : ' hidden'}>
-                <div class="big-title">${langPack.title.replace(/\|/g, '<br>')}</div>
-                <button class="play-btn" onclick="startGame()">${langPack.play}</button>
+            const classicOverlay = arenaMode ? '' : `<div class="overlay" id="start-overlay" style="${inlineStyle(pageStyle)}"${d.titleScreenOn ? '' : ' hidden'}>
+                <div class="big-title">${formatTitle(langPack.title)}</div>
+                ${langPack.description ? `<p class="arena-title-description">${escapeHTML(langPack.description)}</p>` : ''}
+                <button class="play-btn" onclick="startGame()">${escapeHTML(langPack.play)}</button>
                 <button class="classic-choose" id="classic-choose" hidden>${t('Выбрать бойцов и арену')}</button>
             </div>`;
-            const generatedOverlay = classicOverlay + getArenaOverlay(arenaLabels, !arenaMode);
+            const generatedOverlay = classicOverlay + getArenaOverlay(arenaLabels, !arenaMode,
+                arenaMode ? { text: langPack, style: pageStyle } : null);
 
             const script=`<script>
 const initialTimer = ${d.timer * 60};
@@ -2095,6 +2244,8 @@ function returnToTitle() {
     timerWrap.hidden = false;
     resultPanel.hidden = true;
     questionPanel.hidden = false;
+    questionPanel.inert = false;
+    scene.classList.remove('round-finished');
     scene.classList.add('round-resetting');
     updatePositionsAndProgress();
     scene.getBoundingClientRect();
@@ -2127,7 +2278,14 @@ function endGame(won) {
     isGameOver = true;
     stopRoundTimers();
     document.body.style.pointerEvents = '';
-    timerWrap.hidden = true;
+    if (document.body.classList.contains('arena-game')) {
+        scene.style.setProperty('--round-panel-height', questionPanel.getBoundingClientRect().height + 'px');
+        scene.classList.add('round-finished');
+    } else {
+        timerWrap.hidden = true;
+        questionPanel.hidden = true;
+    }
+    questionPanel.inert = true;
     const winner = document.getElementById(won ? 'hero-img' : 'boss-img');
     const loser = document.getElementById(won ? 'boss-img' : 'hero-img');
     loser.style.opacity = '0';
@@ -2135,7 +2293,6 @@ function endGame(won) {
     showScore(won ? 'hero-wrap' : 'boss-wrap', '+1000', 'var(--green)');
     const result = resultOptions[won ? 'win' : 'lose'];
     renderRoundResult(resultHeading, result.message, result.color, result.size);
-    questionPanel.hidden = true;
     resultPanel.hidden = false;
     document.getElementById('return-to-title').focus({preventScroll:true});
     typeset(resultHeading);
@@ -2187,10 +2344,11 @@ ${font?.license ? '<!--\n' + font.license + '\n-->' : ''}
 ${font.url ? `@import url('${font.url}');` : (font.css ?? '')}
 
 :root{ --primary: #8A2BE2; --red: #ff3b30; --green: #00FF88; --magenta: #e521e5;}
-body{margin:0;overflow:hidden;font-family:${d.design.fontFam};user-select:none;width:100%;height:100vh;background-color:${d.design.bgCol};background-size:cover;background-position:center;transition:background-image 0.5s ease-in-out; background-image:${locations.length>0?`linear-gradient(rgba(${bgRgb}, ${d.design.bgOp/100}), rgba(${bgRgb}, ${d.design.bgOp/100})), url(${locations[0].data})`:'none'}; display: flex; align-items: center; justify-content: center;}
+body{margin:0;overflow:hidden;font-family:${d.design.fontFam};user-select:none;width:100%;height:100vh;background-color:${d.design.bgCol};--battle-tint:rgba(${bgRgb},${d.design.bgOp/100});background-size:cover;background-position:center;transition:background-image 0.5s ease-in-out; background-image:${locations.length>0?`linear-gradient(rgba(${bgRgb}, ${d.design.bgOp/100}), rgba(${bgRgb}, ${d.design.bgOp/100})), url(${locations[0].data})`:'none'}; display: flex; align-items: center; justify-content: center;}
 * { box-sizing: border-box; }
 [hidden] { display:none !important; }
 .round-resetting :is(.char-wrap,.hp-fill) { transition:none; }
+.arena-game .round-finished :is(#q-panel,#timer-wrap) { visibility:hidden; }
 .catalog-battle { background-image:linear-gradient(rgba(${bgRgb},${d.design.bgOp/100}),rgba(${bgRgb},${d.design.bgOp/100})),var(--arena-image); }
 .ui-panel:focus { outline:none; }
 #q-inputs { max-width:100%; }
@@ -2209,9 +2367,10 @@ body{margin:0;overflow:hidden;font-family:${d.design.fontFam};user-select:none;w
     max-height: calc(100vw * 9 / 16);
     aspect-ratio: 16 / 9;
 }
-.overlay{position:fixed;inset:0;background:rgba(${titleBgRgb}, ${d.design.titleBgOp/100});z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.big-title{font-family:${d.design.fontFam};font-size:clamp(24px,5vw,40px);color:${d.design.titleCol1};text-align:center;margin-bottom:40px;text-shadow:4px 4px 0 ${d.design.titleCol2};line-height:1.5;}
-.play-btn{font-family:${d.design.fontFam};background:rgba(${playBtnRgb}, ${d.design.playBtnOp/100});color:#fff;padding:15px 50px;border:2px solid ${d.design.playBtnCol};border-radius:50px;font-size:24px;font-weight:900;cursor:pointer;transition:0.3s;animation:fx-pulse 2s infinite;box-shadow:${d.design.playBtnGlow > 0 ? `0 0 ${d.design.playBtnGlow}px ${d.design.playBtnGlowCol}` : 'none'};}
+.overlay{position:fixed;inset:0;background:var(--title-bg);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.big-title{font-family:${d.design.fontFam};font-size:clamp(24px,5vw,40px);color:var(--title-ink);text-align:center;margin-bottom:20px;text-shadow:4px 4px 0 var(--title-shadow);line-height:1.5;}
+.play-btn{font-family:var(--title-font);background:var(--play-bg);color:#fff;padding:15px 50px;border:2px solid var(--play-border);border-radius:50px;font-size:24px;font-weight:900;cursor:pointer;transition:0.3s;animation:fx-pulse 2s infinite;box-shadow:var(--play-shadow);}
+.overlay .arena-title-description{max-width:80%;text-align:center;margin:0 0 20px;}
 .play-btn:hover{filter:brightness(1.2);transform:scale(1.05);}
 .hud{padding:10px 15px;display:flex;justify-content:space-between;align-items:flex-start;width:100%;z-index:10;gap:10px;}
 .ui-element { background:rgba(${plateRgb},${d.design.plateOp/100}); border-radius: 20px; box-shadow: 0 0 10px ${d.design.plateBg}, inset 0 0 8px rgba(0,0,0,0.5); padding: 8px 15px;}
@@ -2258,7 +2417,7 @@ ${generatedOverlay}
 <div class="hud">
     <div class="player-info ui-element" data-side="hero"><span class="char-name" id="hero-name">${arenaMode ? '' : qData.hName}</span><div class="hp-bar"><div id="bar-h" class="hp-fill" style="${arenaMode ? '' : 'background:'+d.design.hpHero+';'}width:50%;"></div></div></div>
     <div class="timer-wrap" id="timer-wrap" style="display:${(d.timerOn || musicFile)?'flex':'none'}">
-        ${d.timerOn ? `<div class="timer" id="timer-disp">${(d.timer<10?'0'+d.timer:d.timer)+':00'}</div>` : ''}
+        ${d.timerOn ? `<div class="timer" id="timer-disp">${formatRoundTime(d.timer)}</div>` : ''}
         ${musicFile?`<div class="media-controls"><button id="mute-btn" class="media-btn" aria-label="${t('Звук')}">🔊</button><button id="pause-btn" class="media-btn" aria-label="${t('Музыка')}">⏸️</button></div>`:''}
     </div>
     <div class="player-info ui-element" data-side="boss"><span class="char-name" id="boss-name">${arenaMode ? '' : qData.bName}</span><div class="hp-bar"><div id="bar-b" class="hp-fill" style="${arenaMode ? '' : 'background:'+d.design.hpBoss+';'}width:50%;"></div></div></div>
@@ -2332,6 +2491,8 @@ ${generatedOverlay}
                 ...defaults,...project.data,
                 gameMode: project.data.gameMode === 'arena' ? 'arena' : 'classic',
                 arenaAppearance: normalizeArenaAppearance(project.data.arenaAppearance ?? {}),
+                arenaTimer: normalizeSize(Number(project.data.arenaTimer), 1, 30, 5),
+                arenaTimerOn: project.data.arenaTimerOn === true,
                 impacts: Object.fromEntries(Object.entries(defaultImpacts).map(([key, fallback]) => {
                     const value = project.data.impacts?.[key];
                     return [key, {
@@ -2361,14 +2522,13 @@ ${generatedOverlay}
                     for (const key of ['title', 'win', 'lose', 'play']) values[key] ??= t[key + suffix];
                 }
                 const custom = Object.fromEntries(Object.entries(values).filter(([key, value]) =>
-                    ['title', 'win', 'lose', 'play'].includes(key) && typeof value === 'string'));
+                    ['title', 'description', 'win', 'lose', 'play'].includes(key) && typeof value === 'string'));
                 if (Object.keys(custom).length) this.gameTexts[id] = custom;
             }
             const values={
                 i_h_name:t.heroName??'Герой',i_b_name:t.bossName??'Босс',
                 r_h_size:this.data.hero.size,r_h_glow:this.data.hero.gP,r_h_speed:this.data.hero.speed,r_h_landing:this.data.hero.landingOffset,r_h_posx:this.data.hero.posX,c_h_glow:this.data.hero.gC,
                 r_b_size:this.data.boss.size,r_b_glow:this.data.boss.gP,r_b_speed:this.data.boss.speed,r_b_landing:this.data.boss.landingOffset,r_b_posx:this.data.boss.posX,c_b_glow:this.data.boss.gC,
-                r_timer:this.data.timer,
                 c_bg_col:this.data.design.bgCol,r_bg_op:this.data.design.bgOp,c_sep_line:this.data.design.sepLine,c_timer_bg:this.data.design.timerBg,c_timer_txt:this.data.design.timerTxt,
                 c_plate_bg:this.data.design.plateBg,r_plate_op:this.data.design.plateOp,c_btn_col:this.data.design.btnCol,r_btn_glow:this.data.design.btnGlow,c_btn_glow:this.data.design.btnGlowCol,
                 c_panel_col:this.data.design.panelCol,r_panel_op:this.data.design.panelOp,c_hp_hero:this.data.design.hpHero,c_hp_boss:this.data.design.hpBoss,c_hp_border:this.data.design.hpBorder,
@@ -2377,14 +2537,13 @@ ${generatedOverlay}
                 c_title_c1:this.data.design.titleCol1,c_title_c2:this.data.design.titleCol2,c_win_text:this.data.design.winTextCol,c_lose_text:this.data.design.loseTextCol,c_play_btn:this.data.design.playBtnCol,r_play_op:this.data.design.playBtnOp,r_play_glow:this.data.design.playBtnGlow,c_play_glow:this.data.design.playBtnGlowCol
             };
             Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&value!==undefined)el.value=value;});
-            document.getElementById('chk_timer').checked=!!this.data.timerOn;
+            this.updateTimerControls();
             document.getElementById('chk_title_screen').checked=!!this.data.titleScreenOn;
-            document.getElementById('val_timer').innerText=this.data.timer;
             document.getElementById('val_h_landing').innerText=this.data.hero.landingOffset+'%';document.getElementById('val_b_landing').innerText=this.data.boss.landingOffset+'%';
             document.getElementById('val_h_posx').innerText=this.data.hero.posX+'%';document.getElementById('val_b_posx').innerText=this.data.boss.posX+'%';
             document.getElementById('music_name').textContent='';
             document.getElementById('quest-list-container').style.display='block';document.getElementById('quest-editor-panel').style.display='none';
-            this._lastQuestHash='';this._lastTitle='';
+            this._lastQuestHash='';
             this.setGameLang(project.gameLang);
             this.renderAnims('hero');
             this.renderAnims('boss');
